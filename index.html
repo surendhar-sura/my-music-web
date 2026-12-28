@@ -558,33 +558,44 @@ html[data-layout="single"] #right-panel {
 
 @media (max-width: 959px) {
   .top-header {
-    gap: 8px;
+    gap: 6px;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px;
   }
   .brand-left {
-    gap: 10px;
+    gap: 8px;
   }
   .brand-avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 1rem;
+    width: 36px;
+    height: 36px;
+    font-size: 0.96rem;
   }
   .brand-text h1 {
-    font-size: clamp(0.92rem, 4.1vw, 1.1rem);
+    font-size: clamp(0.84rem, 3.65vw, 1.04rem);
+  }
+  .header-actions {
+    gap: 5px;
   }
   #btn-design-open {
     display: none;
   }
+  #btn-ai-open .btn-label {
+    display: none;
+  }
+  #btn-ai-open {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
   .btn-pill {
-    padding: 7px 11px;
-    font-size: 0.8rem;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
   .btn-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 }
-@media (max-width: 340px) {
+@media (max-width: 350px) {
   #btn-quick-add span.btn-label {
     display: none;
   }
@@ -2182,6 +2193,274 @@ body.bar-minimal .nav-item .nav-label {
   opacity: 1;
   transform: translateX(-50%) translateY(-6px);
 }
+
+/* ==========================================================================
+   11. RECENTLY HEARD, BILINGUAL LYRICS & AI MUSIC ASSISTANT
+   ========================================================================== */
+.btn-ai-glow {
+  border: 1px solid var(--a);
+  background: rgba(31, 199, 160, 0.12);
+  color: var(--a);
+  box-shadow: 0 0 14px var(--a-glow);
+}
+.btn-ai-glow:hover, .btn-ai-glow.on {
+  background: linear-gradient(135deg, var(--a), var(--b));
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Recently Heard Horizontal Strip */
+.recent-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+}
+.recent-strip::-webkit-scrollbar { display: none; }
+.recent-pill-card {
+  flex: 0 0 auto;
+  width: 158px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--s);
+  border: 1px solid var(--ln);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.recent-pill-card:hover {
+  border-color: var(--a);
+  transform: translateY(-1px);
+}
+.recent-pill-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 0.95rem;
+  background-size: cover;
+  background-position: center;
+}
+.recent-pill-meta {
+  min-width: 0;
+  flex: 1;
+}
+.recent-pill-title {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-pill-sub {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bilingual Karaoke & Lyrics Lines */
+.lyrics-marquee {
+  flex-direction: column;
+  gap: 2px;
+}
+.marquee-ta {
+  display: block;
+  font-weight: 700;
+  color: var(--a);
+}
+.marquee-en {
+  display: block;
+  font-size: 0.84em;
+  font-weight: 600;
+  color: var(--tx);
+  opacity: 0.88;
+}
+.lyric-sub-en {
+  display: block;
+  font-size: 0.84em;
+  color: var(--mu);
+  margin-top: 2px;
+}
+.lyric-item.on .lyric-sub-en {
+  color: var(--tx);
+  opacity: 0.92;
+}
+.enrich-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--s);
+  border: 1px solid var(--ln);
+  font-size: 0.76rem;
+  color: var(--mu);
+  margin-bottom: 8px;
+}
+
+/* AI Assistant View */
+.ai-hero-card {
+  background: linear-gradient(135deg, rgba(31, 199, 160, 0.14), rgba(124, 92, 255, 0.16)), var(--s);
+  border: 1px solid var(--ln-strong);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.ai-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--a);
+}
+.ai-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ai-rec-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  background: var(--s);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  min-width: 0;
+}
+.ai-rec-card:hover {
+  border-color: var(--a);
+}
+.ai-rec-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+}
+.ai-rec-info {
+  flex: 1;
+  min-width: 0;
+}
+.ai-rec-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-rec-sub {
+  font-size: 0.76rem;
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-rec-reason {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--s-alt);
+  color: var(--a);
+}
+.ai-rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* AI Chat Card */
+.ai-chat-card {
+  background: var(--s);
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-chat-log {
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+.ai-msg {
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  max-width: 90%;
+  word-wrap: break-word;
+}
+.ai-msg.bot {
+  align-self: flex-start;
+  background: var(--s-alt);
+  border: 1px solid var(--ln);
+  color: var(--tx);
+  border-bottom-left-radius: 4px;
+}
+.ai-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--a), var(--b));
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.ai-msg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ai-msg-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--s);
+  border: 1px solid var(--ln-strong);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--a);
+}
+.ai-composer {
+  display: flex;
+  gap: 8px;
+}
+.ai-composer input {
+  flex: 1;
+}
 </style>
 </head>
 <body class="f-round ctrl-md sub-md txt-md gap-comfort bg-gradient bar-plain">
@@ -2203,6 +2482,10 @@ body.bar-minimal .nav-item .nav-label {
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn-pill btn-ai-glow" id="btn-ai-open" aria-label="AI Music Assistant" title="AI Assistant">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span class="btn-label">AI</span>
+        </button>
         <button class="btn-pill primary" id="btn-quick-add" aria-label="Add Song or Video">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           <span class="btn-label">Add</span>
@@ -2223,6 +2506,7 @@ body.bar-minimal .nav-item .nav-label {
       <button class="chip" data-view="library" data-libtab="songs">All Songs</button>
       <button class="chip" data-view="library" data-libtab="videos">Videos</button>
       <button class="chip" data-view="library" data-libtab="playlists">Playlists</button>
+      <button class="chip" data-view="ai">AI Assistant</button>
       <button class="chip" data-view="search">Search</button>
     </div>
 
@@ -2250,6 +2534,17 @@ body.bar-minimal .nav-item .nav-label {
           <button class="chip" data-filter="video">Videos</button>
         </div>
         <span class="subhead" id="media-count" style="font-size:0.78rem; color:var(--mu); font-weight:600;">0 items</span>
+      </div>
+
+      <!-- Recently Heard Shelf -->
+      <div id="home-recent-section" hidden>
+        <div class="section-head" style="margin:10px 0 6px;">
+          <h2 style="font-size:1.05rem;">Recently Heard</h2>
+          <button class="btn-pill btn-ai-glow" id="btn-home-ai" style="padding:5px 11px; font-size:0.76rem;">
+            <span>AI Picks</span>
+          </button>
+        </div>
+        <div class="recent-strip" id="home-recent-strip"></div>
       </div>
 
       <div class="section-head" style="margin-top:8px;">
@@ -2316,6 +2611,75 @@ body.bar-minimal .nav-item .nav-label {
         </div>
         <div class="list" id="list-playlist-songs"></div>
       </div>
+    </section>
+
+    <!-- ================= VIEW: AI ASSISTANT ================= -->
+    <section class="view" id="view-ai">
+      <div class="ai-hero-card">
+        <div class="ai-hero-top">
+          <div>
+            <span class="ai-badge">
+              <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              <span>AI Music Assistant</span>
+            </span>
+            <h2 style="margin:4px 0 2px; font-size:1.15rem;">Your Smart DJ & Lyrics Finder</h2>
+            <small style="color:var(--mu);" id="ai-profile-summary">Analyzes your recent listens & auto-fetches Tamil + English lyrics</small>
+          </div>
+          <button class="btn-pill primary" id="btn-ai-refresh" style="padding:7px 12px; font-size:0.78rem;">Refresh Picks</button>
+        </div>
+      </div>
+
+      <!-- Recently Heard in AI View -->
+      <div class="section-head" style="margin-top:8px;">
+        <h2>Recently Heard</h2>
+        <button class="btn-pill" id="btn-ai-clear-history" style="padding:5px 10px; font-size:0.74rem;">Clear</button>
+      </div>
+      <div class="recent-strip" id="ai-recent-strip" style="margin-bottom:12px;"></div>
+
+      <!-- AI Smart Picks from Library -->
+      <div class="section-head" style="margin-top:6px;">
+        <h2>Recommended From Your Library</h2>
+      </div>
+      <div class="ai-rec-list" id="ai-local-recs"></div>
+
+      <!-- AI Discover (Tamil + English Playable Previews) -->
+      <div class="section-head" style="margin-top:6px;">
+        <h2>Discover (TA + EN)</h2>
+        <span class="subhead" id="ai-discover-status" style="font-size:0.74rem; white-space:nowrap;">30s preview</span>
+      </div>
+      <div class="ai-rec-list" id="ai-discover-recs"></div>
+
+      <!-- Interactive AI Chat -->
+      <div class="section-head" style="margin-top:10px;">
+        <h2>Ask AI Assistant</h2>
+        <button class="btn-pill" id="btn-ai-autotag-all" style="padding:5px 11px; font-size:0.75rem;">Auto-Fetch All Lyrics</button>
+      </div>
+      <div class="ai-chat-card">
+        <div class="chips-bar" style="padding-bottom:2px;">
+          <button class="chip" data-ai-prompt="Recommend songs based on my recently heard">Based on recent</button>
+          <button class="chip" data-ai-prompt="Recommend Tamil melody and hit songs">Tamil picks</button>
+          <button class="chip" data-ai-prompt="Recommend English chill and synthwave songs">English picks</button>
+          <button class="chip" data-ai-prompt="Find Tamil and English lyrics for my current song">Get TA+EN lyrics</button>
+        </div>
+        <div class="ai-chat-log" id="ai-chat-log"></div>
+        <div class="ai-composer">
+          <input id="ai-chat-input" placeholder="Ask for recommendations, Tamil/English songs, or lyrics...">
+          <button class="btn-pill primary" id="btn-ai-send" style="border-radius:12px; padding:0 16px;">Ask</button>
+        </div>
+      </div>
+
+      <!-- Optional Live Gemini/OpenAI Key -->
+      <details class="panel-details" style="margin-top:12px;">
+        <summary>
+          <span class="summary-title"><span>Optional: Connect Gemini / OpenAI API Key</span></span>
+          <svg class="ico summary-chev" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <small style="color:var(--mu);">Built-in smart AI + iTunes/LRCLIB search works free without any key. Optionally add a Google Gemini API key (stored only on this device) for conversational chat.</small>
+          <input id="input-gemini-key" type="password" placeholder="Paste Gemini API key (optional)" style="width:100%;">
+          <button class="btn-pill" id="btn-save-ai-key" style="align-self:flex-start;">Save Key Locally</button>
+        </div>
+      </details>
     </section>
 
     <!-- ================= VIEW: SEARCH ================= -->
@@ -2386,6 +2750,7 @@ body.bar-minimal .nav-item .nav-label {
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-pill" id="btn-export-lib">Export Backup</button>
           <button class="btn-pill" id="btn-import-lib">Restore Backup</button>
+          <button class="btn-pill" id="btn-settings-trending">Load Trending (15)</button>
           <button class="btn-pill" id="btn-settings-demo">Add Demo Beat</button>
           <input type="file" id="file-import-input" accept=".json" hidden>
         </div>
@@ -2534,10 +2899,19 @@ body.bar-minimal .nav-item .nav-label {
       <summary>
         <span class="summary-title">
           <svg class="ico" style="width:16px;height:16px; color:var(--a);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          <span>Lyrics & Sync Studio</span>
+          <span>Lyrics & Sync Studio (TA + EN)</span>
         </span>
         <svg class="ico summary-chev" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
+      <div class="segmented" id="lyrics-lang-switch" style="margin-top:10px;">
+        <button class="on" data-lyriclang="both">TA + EN</button>
+        <button data-lyriclang="ta">தமிழ்</button>
+        <button data-lyriclang="en">English</button>
+      </div>
+      <div class="enrich-status-bar" style="margin-top:8px;">
+        <span id="lyrics-fetch-status">Auto-saves song name, artist &amp; Tamil/English lyrics</span>
+        <button class="btn-pill primary" id="btn-auto-enrich-lyrics" style="padding:4px 10px; font-size:0.72rem;">Auto-Fetch</button>
+      </div>
       <div class="lyrics-scroll-box" id="lyrics-items-list">
         <div class="lyric-item">No lyrics added yet</div>
       </div>
@@ -2551,9 +2925,10 @@ body.bar-minimal .nav-item .nav-label {
         <button class="btn-pill" id="btn-lyrics-stamp" style="border-radius:10px; justify-content:center;">Stamp Line</button>
         <button class="btn-pill" id="btn-lyrics-reset" style="border-radius:10px; justify-content:center;">Reset Times</button>
       </div>
-      <p style="font-size:0.74rem; color:var(--mu); margin:8px 0 0;">
-        Tap any lyric line above to seek. Manual sync lets you tap "Stamp Line" as each line begins.
-      </p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <span style="font-size:0.72rem; color:var(--mu);">Tap any lyric line to seek.</span>
+        <button class="btn-pill" id="btn-google-lyrics" style="padding:4px 10px; font-size:0.72rem;">Search on Google</button>
+      </div>
     </details>
 
   </div>
@@ -2745,6 +3120,25 @@ body.bar-minimal .nav-item .nav-label {
         </div>
       </div>
 
+      <!-- Audio Visualizer Style -->
+      <div class="design-group">
+        <div class="design-label-row">
+          <span class="design-label">Audio Visualizer Design</span>
+          <span class="design-hint">8 animated modes</span>
+        </div>
+        <div class="option-grid" id="vis-style-chips">
+          <button class="opt-tile on" data-vis="bars">Bars</button>
+          <button class="opt-tile" data-vis="wave">Neon Wave</button>
+          <button class="opt-tile" data-vis="circle">Orb Ring</button>
+          <button class="opt-tile" data-vis="mirror">Mirror EQ</button>
+          <button class="opt-tile" data-vis="particles">Particles</button>
+          <button class="opt-tile" data-vis="dna">DNA Helix</button>
+          <button class="opt-tile" data-vis="rain">Matrix Rain</button>
+          <button class="opt-tile" data-vis="halo">Pulse Halo</button>
+          <button class="opt-tile" data-vis="off">Off</button>
+        </div>
+      </div>
+
       <!-- Bottom controls size -->
       <div class="design-group">
         <span class="design-label">Bottom controls size</span>
@@ -2861,6 +3255,10 @@ body.bar-minimal .nav-item .nav-label {
       <button class="btn-pill" id="act-btn-play-next" style="padding:12px 14px; border-radius:12px; justify-content:flex-start;">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
         <span>Play next</span>
+      </button>
+      <button class="btn-pill" id="act-btn-enrich" style="padding:12px 14px; border-radius:12px; justify-content:flex-start;">
+        <svg class="ico" style="color:var(--a);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>Auto-Fetch Title, Artist &amp; Lyrics (TA + EN)</span>
       </button>
       <div style="display:flex; gap:8px; margin:4px 0;">
         <select id="action-select-playlist" style="flex:1;">
@@ -2980,6 +3378,10 @@ const DEFAULT_SETTINGS = {
   speed: 1,
   aspect: '16:9',
   visMode: 'bars',
+  lyricsLang: 'both',
+  recentHistory: [],
+  geminiKey: '',
+  trendingSeeded: false,
   customTheme: null,
   customThemes: []
 };
@@ -2989,6 +3391,7 @@ try {
   const saved = localStorage.getItem('my_music_settings_v3');
   if (saved) S = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
   if (!Array.isArray(S.customThemes)) S.customThemes = [];
+  if (!Array.isArray(S.recentHistory)) S.recentHistory = [];
 } catch (e) {}
 
 let playlists = [];
@@ -3168,8 +3571,22 @@ function initPlayerControls() {
     }
   };
 
-  mVideo.onerror = () => {
-    if (mVideo.getAttribute('src')) toast('Could not play this media format');
+  mVideo.onerror = async () => {
+    if (!mVideo.getAttribute('src')) return;
+    if (currentTrack && currentTrack.searchQuery && !currentTrack._refreshed) {
+      currentTrack._refreshed = true;
+      const res = await fetchJsonTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(currentTrack.searchQuery)}&media=music&limit=1`, 5000);
+      const freshUrl = res?.results?.[0]?.previewUrl;
+      if (freshUrl && freshUrl !== currentTrack.previewUrl) {
+        currentTrack.previewUrl = freshUrl;
+        if (!currentTrack.isExternal) dbPut(currentTrack);
+        mVideo.crossOrigin = 'anonymous';
+        mVideo.src = freshUrl;
+        mVideo.play().catch(() => {});
+        return;
+      }
+    }
+    toast('Could not play this media format');
   };
 
   $('btn-play').onclick = togglePlay;
@@ -3235,12 +3652,12 @@ function initPlayerControls() {
   };
 
   $('btn-vis-mode').onclick = () => {
-    const modes = ['bars', 'wave', 'circle', 'off'];
+    const modes = ['bars', 'wave', 'circle', 'mirror', 'particles', 'dna', 'rain', 'halo', 'off'];
     const next = modes[(modes.indexOf(S.visMode || 'bars') + 1) % modes.length];
     S.visMode = next;
     saveSettings();
-    $('vis-mode-label').textContent = next.charAt(0).toUpperCase() + next.slice(1);
-    toast('Visualizer: ' + next.toUpperCase());
+    applyDesign();
+    toast('Visualizer: ' + (VIS_LABELS[next] || next));
   };
 
   $('btn-fullscreen-toggle').onclick = () => {
@@ -3272,10 +3689,44 @@ function initPlayerControls() {
   $('btn-lyrics-stamp').onclick = stampCurrentLyricLine;
   $('btn-lyrics-reset').onclick = resetTrackLyrics;
   $('select-sync-mode').onchange = e => { lyricsSyncMode = e.target.value; updateKaraoke(); };
+  $('btn-auto-enrich-lyrics').onclick = () => {
+    if (!currentTrack) return toast('Select a song first');
+    autoEnrichTrack(currentTrack, true);
+  };
+  $('btn-google-lyrics').onclick = () => {
+    if (!currentTrack) return toast('Select a song first');
+    const q = `${currentTrack.name} ${currentTrack.artist || ''} lyrics Tamil English`;
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  };
+  qsa('#lyrics-lang-switch button').forEach(b => {
+    b.onclick = () => {
+      S.lyricsLang = b.dataset.lyriclang;
+      saveSettings();
+      syncLyricsLangUI();
+      renderLyricsScrollBox();
+      updateKaraoke();
+    };
+  });
 
-  $('vis-mode-label').textContent = (S.visMode || 'bars').charAt(0).toUpperCase() + (S.visMode || 'bars').slice(1);
+  syncLyricsLangUI();
   updateVolumeUI();
   syncSoundUI();
+}
+
+const VIS_LABELS = {
+  bars: 'Bars',
+  wave: 'Neon Wave',
+  circle: 'Orb Ring',
+  mirror: 'Mirror EQ',
+  particles: 'Particles',
+  dna: 'DNA Helix',
+  rain: 'Matrix Rain',
+  halo: 'Pulse Halo',
+  off: 'Off'
+};
+
+function syncLyricsLangUI() {
+  qsa('#lyrics-lang-switch button').forEach(b => b.classList.toggle('on', b.dataset.lyriclang === (S.lyricsLang || 'both')));
 }
 
 function setPlayIcons(isPlaying) {
@@ -3384,6 +3835,16 @@ function startVisualizerLoop() {
   if (visLoopStarted) return;
   visLoopStarted = true;
   const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+  const peakY = new Float32Array(44);
+  const rainY = new Float32Array(32);
+  const sparks = Array.from({ length: 38 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.004,
+    vy: -0.002 - Math.random() * 0.005,
+    r: 1.5 + Math.random() * 2.5
+  }));
+  let phase = 0;
 
   function renderFrame() {
     requestAnimationFrame(renderFrame);
@@ -3398,61 +3859,162 @@ function startVisualizerLoop() {
 
     if ((currentTrack && currentTrack.video) || S.visMode === 'off') return;
     analyserNode.getByteFrequencyData(dataArray);
+    phase += 0.04;
 
     const style = getComputedStyle(document.documentElement);
     const accent = style.getPropertyValue('--a').trim() || '#1fc7a0';
     const secondary = style.getPropertyValue('--b').trim() || '#7c5cff';
     const mode = S.visMode || 'bars';
 
+    let bassSum = 0;
+    for (let k = 0; k < 8; k++) bassSum += dataArray[k];
+    const bass = bassSum / (8 * 255);
+
     if (mode === 'bars') {
       const bars = 40;
       const barWidth = w / bars;
       for (let i = 0; i < bars; i++) {
-        const val = dataArray[Math.floor((i / bars) * dataArray.length * 0.75)];
-        const barH = Math.max(3, (val / 255) * (h * 0.55));
+        const val = dataArray[Math.floor((i / bars) * dataArray.length * 0.72)];
+        const barH = Math.max(3, (val / 255) * (h * 0.58));
+        if (barH > peakY[i]) peakY[i] = barH;
+        else peakY[i] = Math.max(3, peakY[i] - 1.4);
+
         const grad = vCtx.createLinearGradient(0, h - barH, 0, h);
         grad.addColorStop(0, accent);
         grad.addColorStop(1, secondary);
         vCtx.fillStyle = grad;
-        vCtx.globalAlpha = 0.75;
-        vCtx.beginPath();
+        vCtx.globalAlpha = 0.78;
         const x = i * barWidth + 2;
         const bw = Math.max(2, barWidth - 4);
+        vCtx.beginPath();
         vCtx.roundRect ? vCtx.roundRect(x, h - barH, bw, barH, [4, 4, 0, 0]) : vCtx.rect(x, h - barH, bw, barH);
         vCtx.fill();
+
+        vCtx.fillStyle = '#fff';
+        vCtx.globalAlpha = 0.85;
+        vCtx.fillRect(x, h - peakY[i] - 3, bw, 2);
       }
       vCtx.globalAlpha = 1;
     } else if (mode === 'wave') {
-      vCtx.lineWidth = 3;
-      vCtx.strokeStyle = accent;
-      vCtx.beginPath();
-      const sliceW = w / (dataArray.length * 0.75);
-      let x = 0;
-      for (let i = 0; i < Math.floor(dataArray.length * 0.75); i++) {
-        const y = h - 16 - (dataArray[i] / 255) * (h * 0.48);
-        if (i === 0) vCtx.moveTo(x, y);
-        else vCtx.lineTo(x, y);
-        x += sliceW;
+      for (let layer = 0; layer < 2; layer++) {
+        vCtx.lineWidth = layer === 0 ? 3 : 2;
+        vCtx.strokeStyle = layer === 0 ? accent : secondary;
+        vCtx.globalAlpha = layer === 0 ? 0.92 : 0.55;
+        vCtx.beginPath();
+        const pts = Math.floor(dataArray.length * 0.65);
+        const sliceW = w / pts;
+        for (let i = 0; i < pts; i++) {
+          const v = dataArray[i] / 255;
+          const y = h * 0.74 - v * (h * 0.42) + Math.sin(i * 0.35 + phase * (layer + 1)) * 6;
+          if (i === 0) vCtx.moveTo(0, y);
+          else vCtx.lineTo(i * sliceW, y);
+        }
+        vCtx.stroke();
       }
-      vCtx.stroke();
+      vCtx.globalAlpha = 1;
     } else if (mode === 'circle') {
       const cx = w / 2, cy = h / 2;
-      const baseR = Math.min(w, h) * 0.24;
-      vCtx.lineWidth = 3;
-      vCtx.strokeStyle = accent;
-      vCtx.beginPath();
-      const count = 60;
-      for (let i = 0; i <= count; i++) {
-        const angle = (i / count) * Math.PI * 2;
-        const val = dataArray[i % Math.floor(dataArray.length * 0.7)] / 255;
-        const r = baseR + val * 30;
-        const px = cx + Math.cos(angle) * r;
-        const py = cy + Math.sin(angle) * r;
-        if (i === 0) vCtx.moveTo(px, py);
-        else vCtx.lineTo(px, py);
+      const baseR = Math.min(w, h) * 0.25;
+      const count = 64;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + phase * 0.25;
+        const val = dataArray[i % Math.floor(dataArray.length * 0.65)] / 255;
+        const r1 = baseR;
+        const r2 = baseR + 6 + val * 38;
+        vCtx.strokeStyle = i % 2 === 0 ? accent : secondary;
+        vCtx.lineWidth = 3;
+        vCtx.beginPath();
+        vCtx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+        vCtx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+        vCtx.stroke();
       }
-      vCtx.closePath();
-      vCtx.stroke();
+    } else if (mode === 'mirror') {
+      const bars = 42;
+      const barWidth = w / bars;
+      const cy = h / 2;
+      for (let i = 0; i < bars; i++) {
+        const distFromMid = Math.abs(i - bars / 2) / (bars / 2);
+        const idx = Math.floor(distFromMid * dataArray.length * 0.6);
+        const val = dataArray[idx] / 255;
+        const halfH = Math.max(2, val * (h * 0.38));
+        const grad = vCtx.createLinearGradient(0, cy - halfH, 0, cy + halfH);
+        grad.addColorStop(0, accent);
+        grad.addColorStop(0.5, secondary);
+        grad.addColorStop(1, accent);
+        vCtx.fillStyle = grad;
+        vCtx.globalAlpha = 0.72;
+        vCtx.fillRect(i * barWidth + 2, cy - halfH, Math.max(2, barWidth - 4), halfH * 2);
+      }
+      vCtx.globalAlpha = 1;
+    } else if (mode === 'particles') {
+      sparks.forEach((sp, idx) => {
+        const boost = 1 + bass * 3.5;
+        sp.x += sp.vx * boost;
+        sp.y += sp.vy * boost;
+        if (sp.y < -0.05) { sp.y = 1.05; sp.x = Math.random(); }
+        if (sp.x < 0 || sp.x > 1) sp.vx *= -1;
+        const radius = sp.r * (1 + bass * 2.2);
+        vCtx.beginPath();
+        vCtx.arc(sp.x * w, sp.y * h, radius, 0, Math.PI * 2);
+        vCtx.fillStyle = idx % 2 === 0 ? accent : secondary;
+        vCtx.globalAlpha = 0.45 + bass * 0.5;
+        vCtx.fill();
+      });
+      vCtx.globalAlpha = 1;
+    } else if (mode === 'dna') {
+      const nodes = 32;
+      const stepX = w / nodes;
+      for (let i = 0; i < nodes; i++) {
+        const val = dataArray[i * 2] / 255;
+        const amp = 14 + val * (h * 0.28);
+        const x = i * stepX + stepX / 2;
+        const y1 = h / 2 + Math.sin(i * 0.42 + phase) * amp;
+        const y2 = h / 2 - Math.sin(i * 0.42 + phase) * amp;
+        vCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+        vCtx.lineWidth = 1.5;
+        vCtx.beginPath();
+        vCtx.moveTo(x, y1);
+        vCtx.lineTo(x, y2);
+        vCtx.stroke();
+
+        vCtx.beginPath();
+        vCtx.arc(x, y1, 3.5 + val * 3, 0, Math.PI * 2);
+        vCtx.fillStyle = accent;
+        vCtx.fill();
+
+        vCtx.beginPath();
+        vCtx.arc(x, y2, 3.5 + val * 3, 0, Math.PI * 2);
+        vCtx.fillStyle = secondary;
+        vCtx.fill();
+      }
+    } else if (mode === 'rain') {
+      const cols = 30;
+      const colW = w / cols;
+      for (let i = 0; i < cols; i++) {
+        const val = dataArray[Math.floor((i / cols) * dataArray.length * 0.7)] / 255;
+        rainY[i] = (rainY[i] + 2 + val * 10) % (h + 50);
+        const len = 18 + val * 65;
+        const grad = vCtx.createLinearGradient(0, rainY[i] - len, 0, rainY[i]);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(1, i % 3 === 0 ? secondary : accent);
+        vCtx.fillStyle = grad;
+        vCtx.globalAlpha = 0.78;
+        vCtx.fillRect(i * colW + 3, rainY[i] - len, Math.max(2, colW - 6), len);
+      }
+      vCtx.globalAlpha = 1;
+    } else if (mode === 'halo') {
+      const cx = w / 2, cy = h / 2;
+      for (let r = 0; r < 4; r++) {
+        const bandVal = dataArray[r * 10] / 255;
+        const rad = 42 + r * 24 + bandVal * 26 + Math.sin(phase + r) * 4;
+        vCtx.beginPath();
+        vCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+        vCtx.strokeStyle = r % 2 === 0 ? accent : secondary;
+        vCtx.lineWidth = 2.5 + bandVal * 3;
+        vCtx.globalAlpha = 0.28 + bandVal * 0.55;
+        vCtx.stroke();
+      }
+      vCtx.globalAlpha = 1;
     }
   }
   renderFrame();
@@ -3461,28 +4023,46 @@ function startVisualizerLoop() {
 /* ==========================================================================
    PLAYBACK ENGINE
    ========================================================================== */
-function playTrack(id, newQueue) {
-  const track = songs.find(s => s.id === id);
+function playTrack(id, newQueue, externalObj) {
+  const track = externalObj || songs.find(s => s.id === id);
   if (!track) return;
 
-  if (newQueue && newQueue.length) queue = [...newQueue];
-  else if (!queue.length) queue = songs.map(s => s.id);
+  if (!externalObj) {
+    if (newQueue && newQueue.length) queue = [...newQueue];
+    else if (!queue.length) queue = songs.map(s => s.id);
+  }
 
   currentTrack = track;
   initAudioGraph();
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
-  if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-  currentObjectUrl = URL.createObjectURL(track.blob);
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = null;
+  }
 
-  mVideo.src = currentObjectUrl;
+  if (track.blob) {
+    mVideo.removeAttribute('crossorigin');
+    currentObjectUrl = URL.createObjectURL(track.blob);
+    mVideo.src = currentObjectUrl;
+  } else if (track.previewUrl) {
+    mVideo.crossOrigin = 'anonymous';
+    mVideo.src = track.previewUrl;
+  } else {
+    return toast('No audio/video source found');
+  }
+
   mVideo.playbackRate = S.speed;
   mVideo.play().catch(() => toast('Tap play to start audio'));
 
-  track.plays = (track.plays || 0) + 1;
-  dbPut(track);
+  if (!externalObj) {
+    track.plays = (track.plays || 0) + 1;
+    track.lastPlayedAt = Date.now();
+    dbPut(track);
+  }
 
-  currentLyrics = track.lyrics || [];
+  recordRecentPlay(track);
+  syncActiveLyricsFromTrack(track);
   lyricsCursor = 0;
 
   updateStageUI(track);
@@ -3490,6 +4070,11 @@ function playTrack(id, newQueue) {
   updateHeroBanner();
   applyAudioChain();
   renderAllViews();
+
+  // Auto-detect & save song name, artist & Tamil/English lyrics if not yet fetched
+  if (!track.enriched && !track.id.startsWith('demo_')) {
+    autoEnrichTrack(track, false);
+  }
 }
 
 function togglePlay() {
@@ -3497,9 +4082,11 @@ function togglePlay() {
     if (songs.length) playTrack(songs[0].id, songs.map(s => s.id));
     return;
   }
-  if (!mVideo.src && currentTrack.blob) {
-    playTrack(currentTrack.id, queue);
-    return;
+  if (!mVideo.src) {
+    if (currentTrack.blob || currentTrack.previewUrl) {
+      playTrack(currentTrack.id, queue, currentTrack.isExternal ? currentTrack : null);
+      return;
+    }
   }
   initAudioGraph();
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
@@ -3534,9 +4121,13 @@ const hueFromName = name => {
 };
 
 const getArtworkStyle = item => {
-  if (item.thumb) return `background-image:url(${item.thumb}); background-size:cover; background-position:center;`;
   const h = hueFromName(item.name || 'M');
-  return `background:linear-gradient(135deg, hsl(${h} 72% 52%), hsl(${(h + 55) % 360} 68% 30%));`;
+  const grad = `linear-gradient(135deg, hsl(${h} 72% 52%), hsl(${(h + 55) % 360} 68% 30%))`;
+  if (item.thumb) {
+    const safeUrl = String(item.thumb).replace(/'/g, '%27').replace(/"/g, '%22');
+    return `background-image:url('${safeUrl}'), ${grad}; background-size:cover, cover; background-position:center, center;`;
+  }
+  return `background:${grad};`;
 };
 
 function updateStageUI(track) {
@@ -3620,13 +4211,54 @@ function captureSnapshot() {
 /* ==========================================================================
    LYRICS & KARAOKE
    ========================================================================== */
+function syncActiveLyricsFromTrack(track) {
+  if (!track) { currentLyrics = []; return; }
+  const ta = track.lyricsTa || [];
+  const en = track.lyricsEn || [];
+  const base = track.lyrics || [];
+  const len = Math.max(ta.length, en.length, base.length);
+  if (!len) { currentLyrics = []; return; }
+
+  currentLyrics = [];
+  for (let i = 0; i < len; i++) {
+    const taLine = ta[i] || null;
+    const enLine = en[i] || null;
+    const baseLine = base[i] || null;
+    const t = taLine?.t ?? enLine?.t ?? baseLine?.t ?? null;
+    currentLyrics.push({
+      text: baseLine?.text || taLine?.text || enLine?.text || '',
+      ta: taLine?.text || '',
+      en: enLine?.text || '',
+      t
+    });
+  }
+}
+
+function getDisplayLines(item) {
+  const lang = S.lyricsLang || 'both';
+  if (lang === 'ta') {
+    return { main: item.ta || item.text || '', sub: '' };
+  }
+  if (lang === 'en') {
+    return { main: item.en || item.text || '', sub: '' };
+  }
+  // Both TA + EN
+  const ta = item.ta || '';
+  const en = item.en || '';
+  if (ta && en && ta !== en) return { main: ta, sub: en };
+  return { main: item.text || ta || en || '', sub: '' };
+}
+
 function renderLyricsScrollBox() {
   const container = $('lyrics-items-list');
   if (!currentLyrics.length) {
-    container.innerHTML = '<div class="lyric-item">No lyrics added yet</div>';
+    container.innerHTML = '<div class="lyric-item">No lyrics yet. Tap Auto-Fetch or paste below.</div>';
     return;
   }
-  container.innerHTML = currentLyrics.map((l, i) => `<div class="lyric-item" data-line-idx="${i}">${esc(l.text)}</div>`).join('');
+  container.innerHTML = currentLyrics.map((l, i) => {
+    const d = getDisplayLines(l);
+    return `<div class="lyric-item" data-line-idx="${i}"><span>${esc(d.main)}</span>${d.sub ? `<span class="lyric-sub-en">${esc(d.sub)}</span>` : ''}</div>`;
+  }).join('');
   container.querySelectorAll('.lyric-item').forEach(item => {
     item.onclick = () => {
       const t = getLineTime(+item.dataset.lineIdx);
@@ -3643,8 +4275,9 @@ function getLineTime(i) {
 }
 
 function updateKaraoke() {
+  const marquee = $('live-karaoke-line');
   if (!currentLyrics.length) {
-    $('live-karaoke-line').textContent = '♪ Let the music play ♪';
+    marquee.innerHTML = '♪ Let the music play ♪';
     return;
   }
   const curTime = mVideo.currentTime || 0;
@@ -3653,7 +4286,12 @@ function updateKaraoke() {
     const t = getLineTime(i);
     if (t != null && t <= curTime) activeIdx = i;
   }
-  $('live-karaoke-line').textContent = activeIdx >= 0 ? currentLyrics[activeIdx].text : '♪ ♪ ♪';
+  if (activeIdx >= 0) {
+    const d = getDisplayLines(currentLyrics[activeIdx]);
+    marquee.innerHTML = `<span class="marquee-ta">${esc(d.main)}</span>${d.sub ? `<span class="marquee-en">${esc(d.sub)}</span>` : ''}`;
+  } else {
+    marquee.innerHTML = '♪ ♪ ♪';
+  }
 
   const scrollBox = $('lyrics-items-list');
   const items = scrollBox.querySelectorAll('.lyric-item');
@@ -3669,13 +4307,16 @@ function saveTrackLyrics() {
   if (!currentTrack) return;
   const lines = $('lyrics-editor-text').value.split('\n').map(l => l.trim()).filter(Boolean);
   const old = currentTrack.lyrics || [];
-  currentLyrics = lines.map((line, i) => ({
+  const nextArr = lines.map((line, i) => ({
     text: line,
     t: (old[i] && old[i].text === line) ? old[i].t : null
   }));
-  currentTrack.lyrics = currentLyrics;
+  currentTrack.lyrics = nextArr;
+  if (S.lyricsLang === 'ta') currentTrack.lyricsTa = nextArr;
+  else if (S.lyricsLang === 'en') currentTrack.lyricsEn = nextArr;
+  syncActiveLyricsFromTrack(currentTrack);
   lyricsCursor = 0;
-  dbPut(currentTrack);
+  if (!currentTrack.isExternal) dbPut(currentTrack);
   renderLyricsScrollBox();
   updateKaraoke();
   toast('Lyrics saved');
@@ -3706,9 +4347,27 @@ function resetTrackLyrics() {
    ========================================================================== */
 function renderAllViews() {
   renderHome();
+  renderHomeRecent();
   renderLibrary();
   renderSearch();
   updateHeaderInfo();
+  if ($('view-ai').classList.contains('on')) renderAIView();
+}
+
+function renderHomeRecent() {
+  const recents = getRecentTracks(8);
+  const sec = $('home-recent-section');
+  if (!recents.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  $('home-recent-strip').innerHTML = recents.map(r => `
+    <div class="recent-pill-card" data-recent-play="${esc(r.id)}">
+      <div class="recent-pill-art" style="${getArtworkStyle(r)}">${r.thumb ? '' : esc((r.name[0] || '♪').toUpperCase())}</div>
+      <div class="recent-pill-meta">
+        <span class="recent-pill-title">${esc(r.name)}</span>
+        <span class="recent-pill-sub">${esc(r.artist || 'Played ' + timeAgo(r.playedAt))}</span>
+      </div>
+    </div>
+  `).join('');
 }
 
 function updateHeaderInfo() {
@@ -3762,7 +4421,14 @@ function renderHome() {
     if (mediaFilter === 'audio') return !s.video;
     if (mediaFilter === 'video') return !!s.video;
     return true;
-  }).sort((a, b) => (b.plays || 0) - (a.plays || 0) || b.id.localeCompare(a.id));
+  }).sort((a, b) => {
+    const playDiff = (b.plays || 0) - (a.plays || 0);
+    if (playDiff) return playDiff;
+    const ta = a.id.startsWith('trend_'), tb = b.id.startsWith('trend_');
+    if (ta && tb) return parseInt(a.id.slice(6), 10) - parseInt(b.id.slice(6), 10);
+    if (ta !== tb) return ta ? 1 : -1;
+    return b.id.localeCompare(a.id);
+  });
 
   $('media-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'track' : 'tracks'}`;
   $('grid-usuals').innerHTML = filtered.map(renderCard).join('');
@@ -3878,6 +4544,7 @@ function applyDesign() {
   };
   setActive('[data-theme-key]', 'themeKey', S.customTheme ? 'custom:' + S.customTheme.id : S.theme);
   setActive('[data-frame]', 'frame', S.frame);
+  setActive('[data-vis]', 'vis', S.visMode || 'bars');
   setActive('[data-ctrlsize]', 'ctrlsize', S.ctrlSize);
   setActive('[data-barstyle]', 'barstyle', S.barStyle);
   setActive('[data-txtsize]', 'txtsize', S.txtSize);
@@ -3886,6 +4553,9 @@ function applyDesign() {
   setActive('[data-bgstyle]', 'bgstyle', S.bgStyle);
   setActive('[data-cols]', 'cols', S.cols || 3);
   setActive('[data-layoutopt]', 'layoutopt', S.layout);
+
+  const visLbl = $('vis-mode-label');
+  if (visLbl) visLbl.textContent = VIS_LABELS[S.visMode || 'bars'] || 'Bars';
 
   renderThemeSwatches();
   updateHeaderInfo();
@@ -4024,6 +4694,10 @@ function switchView(viewName, libTab) {
   });
 
   if (viewName === 'library') renderLibrary();
+  if (viewName === 'ai') {
+    renderAIView();
+    if (!aiDiscoverCache.length) refreshAIDiscover();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -4033,13 +4707,20 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   $('input-username').value = S.name;
   $('input-userabout').value = S.about;
+  $('input-gemini-key').value = S.geminiKey || '';
 
   await initDB();
   songs = await dbGetAll();
 
   if (!playlists.length) {
-    playlists = ['Favorites', 'Chill Beats', 'Video Reels'];
+    playlists = ['Favorites', 'Tamil Trending', 'Tamil Melodies', 'English Hits'];
     savePlaylists();
+  }
+
+  if (!S.trendingSeeded) {
+    await seedTrendingSongs(false);
+    S.trendingSeeded = true;
+    saveSettings();
   }
 
   if (!songs.length) {
@@ -4053,12 +4734,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderAllViews();
 
   if (songs.length) {
-    currentTrack = songs[0];
+    const firstPreferred = songs.find(s => s.id.startsWith('trend_')) || songs[0];
+    currentTrack = firstPreferred;
     queue = songs.map(s => s.id);
+    syncActiveLyricsFromTrack(currentTrack);
     updateStageUI(currentTrack);
     updateMiniPlayer(currentTrack);
     updateHeroBanner();
   }
+  initAIChatGreeting();
 });
 
 /* Desktop & Mobile Navigation Wiring */
@@ -4105,9 +4789,11 @@ $('btn-home-shuffle').onclick = () => {
   toast('Shuffling all tracks');
 };
 
-/* Settings */
+/* Settings & AI Triggers */
 $('btn-settings-open').onclick = () => switchView('settings');
 $('btn-settings-open-design').onclick = () => $('modal-design').classList.add('on');
+$('btn-ai-open').onclick = () => switchView('ai');
+$('btn-home-ai').onclick = () => switchView('ai');
 
 qsa('[data-soundmode]').forEach(btn => {
   btn.onclick = () => {
@@ -4226,6 +4912,9 @@ document.addEventListener('click', e => {
   const frameBtn = t.closest('[data-frame]');
   if (frameBtn) { S.frame = frameBtn.dataset.frame; saveSettings(); applyDesign(); toast('Frame: ' + frameBtn.textContent.trim()); return; }
 
+  const visBtn = t.closest('[data-vis]');
+  if (visBtn) { S.visMode = visBtn.dataset.vis; saveSettings(); applyDesign(); toast('Visualizer: ' + visBtn.textContent.trim()); return; }
+
   const ctrlBtn = t.closest('[data-ctrlsize]');
   if (ctrlBtn) { S.ctrlSize = ctrlBtn.dataset.ctrlsize; saveSettings(); applyDesign(); return; }
 
@@ -4255,6 +4944,20 @@ document.addEventListener('click', e => {
 
   const actBtn = t.closest('[data-action-id]');
   if (actBtn) { e.stopPropagation(); openActionSheet(actBtn.dataset.actionId); return; }
+
+  const recPlay = t.closest('[data-recent-play]');
+  if (recPlay) {
+    const rid = recPlay.dataset.recentPlay;
+    const local = songs.find(s => s.id === rid);
+    if (local) {
+      playTrack(local.id, songs.map(s => s.id));
+    } else {
+      const rec = (S.recentHistory || []).find(r => r.id === rid);
+      if (rec && rec.previewUrl) playTrack(rec.id, null, rec);
+      else toast('Song removed from device');
+    }
+    return;
+  }
 
   const trackElem = t.closest('[data-track-id]');
   if (trackElem) {
@@ -4318,7 +5021,7 @@ const dropzone = $('file-dropzone');
 dropzone.addEventListener('drop', e => { if (e.dataTransfer.files?.length) handleFilesSelected(e.dataTransfer.files); });
 $('media-file-input').onchange = e => { if (e.target.files?.length) handleFilesSelected(e.target.files); };
 
-function handleFilesSelected(files) {
+async function handleFilesSelected(files) {
   selectedMediaFiles = [...files];
   const first = selectedMediaFiles[0];
   if (!first) return;
@@ -4328,9 +5031,15 @@ function handleFilesSelected(files) {
   $('file-chosen-notice').textContent = selectedMediaFiles.length > 1
     ? `Selected ${selectedMediaFiles.length} files`
     : `Selected: ${first.name} (${(first.size / 1024 / 1024).toFixed(1)} MB)`;
-  if (!$('add-track-title').value.trim()) {
-    $('add-track-title').value = first.name.replace(/\.[^/.]+$/, '');
-  }
+
+  const meta = parseFilenameMeta(first.name);
+  const id3 = await parseId3Tags(first);
+  const bestTitle = id3.title || meta.title;
+  const bestArtist = id3.artist || meta.artist;
+
+  if (!$('add-track-title').value.trim()) $('add-track-title').value = bestTitle;
+  if (!$('add-track-artist').value.trim() && bestArtist) $('add-track-artist').value = bestArtist;
+  if (!$('add-track-lyrics').value.trim() && id3.lyrics) $('add-track-lyrics').value = id3.lyrics;
 }
 
 $('btn-confirm-add').onclick = async () => {
@@ -4341,23 +5050,34 @@ $('btn-confirm-add').onclick = async () => {
   const chosenPl = $('add-track-playlist').value;
   const rawLyrics = $('add-track-lyrics').value.trim();
   const parsedLyrics = rawLyrics ? rawLyrics.split('\n').map(l => ({ text: l.trim(), t: null })).filter(l => l.text) : [];
+  const addedItems = [];
 
   for (const file of selectedMediaFiles) {
     const isVid = file.type.startsWith('video') || isVideoMode;
-    const name = (selectedMediaFiles.length === 1 && customTitle) ? customTitle : file.name.replace(/\.[^/.]+$/, '');
+    const meta = parseFilenameMeta(file.name);
+    const id3 = !isVid ? await parseId3Tags(file) : {};
+    const name = (selectedMediaFiles.length === 1 && customTitle) ? customTitle : (id3.title || meta.title);
+    const artist = (selectedMediaFiles.length === 1 && customArtist) ? customArtist : (id3.artist || meta.artist || '');
     const thumb = isVid ? await generateVideoThumbnail(file) : '';
+    const initLyrics = parsedLyrics.length ? parsedLyrics : (id3.lyrics ? id3.lyrics.split('\n').map(l => ({ text: l.trim(), t: null })).filter(l => l.text) : []);
+
     const item = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name,
-      artist: customArtist,
+      artist,
+      rawFileName: file.name,
       video: isVid,
       blob: file,
-      lyrics: parsedLyrics,
+      lyrics: initLyrics,
+      lyricsTa: [],
+      lyricsEn: [],
       pl: chosenPl || '',
       plays: 0,
-      thumb
+      thumb,
+      enriched: false
     };
     songs.push(item);
+    addedItems.push(item);
     await dbPut(item);
   }
 
@@ -4370,8 +5090,13 @@ $('btn-confirm-add').onclick = async () => {
   $('file-chosen-notice').hidden = true;
   closeAllModals();
   renderAllViews();
-  toast(`${count} ${count === 1 ? 'item' : 'items'} added to your device`);
-  if (songs.length) playTrack(songs[songs.length - 1].id, songs.map(s => s.id));
+  toast(`${count} ${count === 1 ? 'item' : 'items'} added · Auto-fetching info & lyrics...`);
+  if (addedItems.length) {
+    playTrack(addedItems[addedItems.length - 1].id, songs.map(s => s.id));
+    for (let i = 0; i < addedItems.length - 1; i++) {
+      autoEnrichTrack(addedItems[i], false);
+    }
+  }
 };
 
 /* ==========================================================================
@@ -4403,6 +5128,13 @@ $('act-btn-play-next').onclick = () => {
   queue.splice(idx + 1, 0, actionTargetId);
   closeAllModals();
   toast('Queued to play next');
+};
+
+$('act-btn-enrich').onclick = () => {
+  const track = songs.find(s => s.id === actionTargetId);
+  if (!track) return;
+  closeAllModals();
+  autoEnrichTrack(track, true);
 };
 
 $('act-btn-add-playlist').onclick = () => {
@@ -4478,6 +5210,10 @@ const addDemoBeat = async () => {
 };
 $('btn-load-demo').onclick = addDemoBeat;
 $('btn-settings-demo').onclick = addDemoBeat;
+$('btn-settings-trending').onclick = async () => {
+  const added = await seedTrendingSongs(true);
+  toast(added ? `Loaded ${added} trending Tamil & English songs!` : 'All 15 trending songs are already in your library');
+};
 
 $('btn-sort-tracks').onclick = () => {
   songs.sort((a, b) => a.name.localeCompare(b.name));
@@ -4527,6 +5263,876 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'ArrowRight') mVideo.currentTime = Math.min(mVideo.duration || 0, mVideo.currentTime + 5);
   else if (e.code === 'ArrowLeft') mVideo.currentTime = Math.max(0, mVideo.currentTime - 5);
 });
+
+/* ==========================================================================
+   ID3v2 TAG READER & FILENAME CLEANER
+   ========================================================================== */
+function parseFilenameMeta(rawName) {
+  let clean = String(rawName || '').replace(/\.[^/.]+$/, '');
+  clean = clean
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/[_]+/g, ' ')
+    .replace(/\b(320\s*kbps|128\s*kbps|192\s*kbps|256\s*kbps|mp3|wav|flac|m4a|official\s*(music\s*)?video|lyric\s*video|full\s*song|audio|masstamilan|isaimini|starmusiq|pagalworld)\b/gi, ' ')
+    .replace(/^\d{1,3}\s*[-.)]\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const parts = clean.split(/\s+[-–|]\s+/);
+  if (parts.length >= 2 && parts[0].length <= 36 && parts[1].length >= 2) {
+    return { artist: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
+  }
+  return { artist: '', title: clean || rawName };
+}
+
+function decodeId3Text(bytes, encoding) {
+  try {
+    if (encoding === 1) {
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder('utf-16le').decode(bytes.subarray(2)).replace(/\0+$/, '').trim();
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder('utf-16be').decode(bytes.subarray(2)).replace(/\0+$/, '').trim();
+      }
+      return new TextDecoder('utf-16le').decode(bytes).replace(/\0+$/, '').trim();
+    }
+    if (encoding === 2) return new TextDecoder('utf-16be').decode(bytes).replace(/\0+$/, '').trim();
+    if (encoding === 3) return new TextDecoder('utf-8').decode(bytes).replace(/\0+$/, '').trim();
+    return new TextDecoder('iso-8859-1').decode(bytes).replace(/\0+$/, '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+async function parseId3Tags(file) {
+  const result = { title: '', artist: '', album: '', lyrics: '' };
+  try {
+    if (!file || !file.slice) return result;
+    const buf = await file.slice(0, 262144).arrayBuffer();
+    const u8 = new Uint8Array(buf);
+    if (u8.length < 10 || u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33) return result;
+
+    const ver = u8[3];
+    const tagSize = ((u8[6] & 0x7f) << 21) | ((u8[7] & 0x7f) << 14) | ((u8[8] & 0x7f) << 7) | (u8[9] & 0x7f);
+    let pos = 10;
+    if (u8[5] & 0x40) pos += 4;
+    const end = Math.min(u8.length, 10 + tagSize);
+
+    while (pos + 10 <= end && ver >= 3) {
+      const frameId = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2], u8[pos + 3]);
+      if (!/^[A-Z0-9]{4}$/.test(frameId)) break;
+      const frameSize = ver === 4
+        ? ((u8[pos + 4] & 0x7f) << 21) | ((u8[pos + 5] & 0x7f) << 14) | ((u8[pos + 6] & 0x7f) << 7) | (u8[pos + 7] & 0x7f)
+        : ((u8[pos + 4] << 24) | (u8[pos + 5] << 16) | (u8[pos + 6] << 8) | u8[pos + 7]) >>> 0;
+      pos += 10;
+      if (!frameSize || pos + frameSize > end) break;
+
+      const payload = u8.subarray(pos, pos + frameSize);
+      const enc = payload[0];
+      if (frameId === 'TIT2') result.title = decodeId3Text(payload.subarray(1), enc);
+      else if (frameId === 'TPE1') result.artist = decodeId3Text(payload.subarray(1), enc);
+      else if (frameId === 'TALB') result.album = decodeId3Text(payload.subarray(1), enc);
+      else if (frameId === 'USLT' && payload.length > 5) {
+        let idx = 4;
+        if (enc === 1 || enc === 2) {
+          while (idx + 1 < payload.length && !(payload[idx] === 0 && payload[idx + 1] === 0)) idx += 2;
+          idx += 2;
+        } else {
+          while (idx < payload.length && payload[idx] !== 0) idx++;
+          idx += 1;
+        }
+        if (idx < payload.length) result.lyrics = decodeId3Text(payload.subarray(idx), enc);
+      }
+      pos += frameSize;
+    }
+  } catch (e) {}
+  return result;
+}
+
+/* ==========================================================================
+   AUTO-ENRICH SONG METADATA & BILINGUAL TAMIL + ENGLISH LYRICS ENGINE
+   ========================================================================== */
+const TAMIL_RE = /[\u0B80-\u0BFF]/;
+const OTHER_NON_LATIN_RE = /[\u0900-\u0B7F\u0C00-\u0DFF\u0600-\u06FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/;
+
+function parseLrcText(raw) {
+  if (!raw) return [];
+  const rows = [];
+  const lines = raw.split(/\r?\n/);
+  for (const line of lines) {
+    const m = line.match(/^\[(\d{1,3}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/);
+    if (m) {
+      const min = parseInt(m[1], 10);
+      const sec = parseInt(m[2], 10);
+      const ms = m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0;
+      const text = m[4].trim();
+      if (text) rows.push({ text, t: min * 60 + sec + ms });
+    } else {
+      const clean = line.replace(/\[[^\]]*\]/g, '').trim();
+      if (clean) rows.push({ text: clean, t: null });
+    }
+  }
+  return rows;
+}
+
+async function fetchJsonTimeout(url, ms = 5500) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+async function translateLyricsLines(linesArr, sl, tl) {
+  if (!linesArr || !linesArr.length) return [];
+  const out = [];
+  const chunkSize = 42;
+  for (let start = 0; start < Math.min(linesArr.length, 126); start += chunkSize) {
+    const chunk = linesArr.slice(start, start + chunkSize);
+    const textBlock = chunk.map(l => l.text).join('\n');
+    if (!textBlock.trim()) continue;
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(textBlock)}`;
+      const data = await fetchJsonTimeout(url, 6000);
+      if (!data || !Array.isArray(data[0])) {
+        chunk.forEach(orig => out.push({ text: orig.text, t: orig.t }));
+        continue;
+      }
+
+      let romanLines = [];
+      const lastSeg = data[0][data[0].length - 1];
+      if (sl === 'ta' && tl === 'en' && Array.isArray(lastSeg) && typeof lastSeg[3] === 'string' && lastSeg[3].trim()) {
+        romanLines = lastSeg[3].split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      }
+
+      const translatedJoined = data[0]
+        .filter(seg => Array.isArray(seg) && typeof seg[0] === 'string')
+        .map(seg => seg[0])
+        .join('');
+      const transLines = translatedJoined.split(/\r?\n/).map(s => s.trim());
+
+      chunk.forEach((orig, i) => {
+        out.push({
+          text: (romanLines[i] || transLines[i] || orig.text).trim(),
+          t: orig.t
+        });
+      });
+    } catch (e) {
+      chunk.forEach(orig => out.push({ text: orig.text, t: orig.t }));
+    }
+  }
+  return out;
+}
+
+function scoreMatch(itemTitle, itemArtist, targetTitle, targetArtist) {
+  let score = 0;
+  const itT = (itemTitle || '').toLowerCase();
+  const tgtT = (targetTitle || '').toLowerCase();
+  if (itT === tgtT) score += 60;
+  else if (itT.includes(tgtT) || tgtT.includes(itT)) score += 35;
+
+  const tWords = tgtT.split(/\s+/).filter(w => w.length > 2);
+  tWords.forEach(w => { if (itT.includes(w)) score += 10; });
+
+  if (targetArtist) {
+    const itA = (itemArtist || '').toLowerCase();
+    const aWords = targetArtist.toLowerCase().split(/[\s,&]+/).filter(w => w.length > 1);
+    aWords.forEach(w => { if (itA.includes(w)) score += 28; });
+  }
+  return score;
+}
+
+const enrichingIds = new Set();
+async function autoEnrichTrack(track, force = false) {
+  if (!track || enrichingIds.has(track.id)) return;
+  if (!force && track.enriched) return;
+  enrichingIds.add(track.id);
+
+  const statusEl = $('lyrics-fetch-status');
+  if (currentTrack?.id === track.id && statusEl) {
+    statusEl.textContent = 'Fetching song info & Tamil/English lyrics...';
+  }
+
+  try {
+    const parsed = parseFilenameMeta(track.name);
+    let qTitle = parsed.title || track.name;
+    let qArtist = track.artist || parsed.artist || '';
+
+    // 1. iTunes Search for official Song Name, Artist, Genre, and Cover Art
+    const itunesQ = (qTitle + (qArtist ? ' ' + qArtist : '')).trim();
+    let itunesData = await fetchJsonTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(itunesQ)}&media=music&limit=6`);
+    if ((!itunesData || !itunesData.results?.length) && qArtist) {
+      itunesData = await fetchJsonTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(qTitle)}&media=music&limit=6`);
+    }
+
+    let matchedMeta = null;
+    if (itunesData?.results?.length) {
+      matchedMeta = [...itunesData.results].sort((a, b) =>
+        scoreMatch(b.trackName, b.artistName, qTitle, qArtist) - scoreMatch(a.trackName, a.artistName, qTitle, qArtist)
+      )[0];
+      if (matchedMeta && scoreMatch(matchedMeta.trackName, matchedMeta.artistName, qTitle, qArtist) >= 20) {
+        const looksLikeRawFile = !track.enriched && !track.id.startsWith('trend_') && (track.name.includes('_') || track.name.includes(' - ') || track.name.length > 35 || !track.artist);
+        if (looksLikeRawFile || force) {
+          track.name = matchedMeta.trackName || track.name;
+        }
+        if (!track.artist || force) {
+          track.artist = matchedMeta.artistName || track.artist;
+        }
+        if (!track.genre && matchedMeta.primaryGenreName) track.genre = matchedMeta.primaryGenreName;
+        if (!track.video && !track.thumb && matchedMeta.artworkUrl100) {
+          track.thumb = matchedMeta.artworkUrl100.replace('100x100bb', '300x300bb');
+        }
+        qTitle = matchedMeta.trackName || qTitle;
+        qArtist = matchedMeta.artistName || qArtist;
+      }
+    }
+
+    // 2. LRCLIB Search (Title-first so extra words don't zero out Tamil matches!)
+    let lrcResults = await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(qTitle)}`, 6500);
+    if (!Array.isArray(lrcResults) || !lrcResults.length) {
+      lrcResults = await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(parsed.title)}`, 6500);
+    }
+
+    let taLyrics = Array.isArray(track.lyricsTa) && !force ? track.lyricsTa : [];
+    let enLyrics = Array.isArray(track.lyricsEn) && !force ? track.lyricsEn : [];
+
+    if (Array.isArray(lrcResults) && lrcResults.length) {
+      const scored = lrcResults.map(item => {
+        const raw = item.syncedLyrics || item.plainLyrics || '';
+        let s = scoreMatch(item.trackName, item.artistName, qTitle, qArtist);
+        if (item.syncedLyrics) s += 15;
+        return { item, raw, score: s };
+      }).sort((a, b) => b.score - a.score);
+
+      const bestTa = scored.find(x => x.raw && TAMIL_RE.test(x.raw));
+      const bestEn = scored.find(x => x.raw && !TAMIL_RE.test(x.raw) && !OTHER_NON_LATIN_RE.test(x.raw) && /[a-zA-Z]{3,}/.test(x.raw));
+
+      if (bestTa && (!taLyrics.length || force)) {
+        taLyrics = parseLrcText(bestTa.item.syncedLyrics || bestTa.item.plainLyrics);
+        if (bestTa.item.syncedLyrics) lyricsSyncMode = 'manual';
+      }
+      if (bestEn && (!enLyrics.length || force)) {
+        enLyrics = parseLrcText(bestEn.item.syncedLyrics || bestEn.item.plainLyrics);
+        if (!taLyrics.length && bestEn.item.syncedLyrics) lyricsSyncMode = 'manual';
+      }
+    }
+
+    // 3. Lyrics.ovh Fallback if English lyrics still empty
+    if (!enLyrics.length && qArtist && qTitle) {
+      const ovh = await fetchJsonTimeout(`https://api.lyrics.ovh/v1/${encodeURIComponent(qArtist.split(',')[0].trim())}/${encodeURIComponent(qTitle)}`, 4500);
+      if (ovh?.lyrics) {
+        enLyrics = ovh.lyrics.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(text => ({ text, t: null }));
+      }
+    }
+
+    // 4. Auto-complete missing pair (Tamil <-> English/Tanglish)
+    if (taLyrics.length && !enLyrics.length) {
+      enLyrics = await translateLyricsLines(taLyrics, 'ta', 'en');
+    } else if (enLyrics.length && !taLyrics.length) {
+      taLyrics = await translateLyricsLines(enLyrics, 'en', 'ta');
+    }
+
+    if (taLyrics.length) track.lyricsTa = taLyrics;
+    if (enLyrics.length) track.lyricsEn = enLyrics;
+    if (taLyrics.length || enLyrics.length) {
+      track.lyrics = taLyrics.length ? taLyrics : enLyrics;
+    }
+    track.enriched = true;
+
+    if (!track.isExternal) {
+      await dbPut(track);
+      recordRecentPlay(track, true);
+    }
+
+    if (currentTrack?.id === track.id) {
+      syncActiveLyricsFromTrack(track);
+      if (track.lyricsTa?.some(l => l.t != null) || track.lyricsEn?.some(l => l.t != null)) {
+        lyricsSyncMode = 'manual';
+        $('select-sync-mode').value = 'manual';
+      }
+      updateStageUI(track);
+      updateMiniPlayer(track);
+      updateHeroBanner();
+      if (statusEl) {
+        const hasBoth = track.lyricsTa?.length && track.lyricsEn?.length;
+        statusEl.textContent = hasBoth
+          ? 'Saved Song Info + Tamil & English Lyrics'
+          : (track.lyrics?.length ? 'Saved Song Info & Lyrics' : 'Saved Song Info (no online lyrics found)');
+      }
+    }
+    renderAllViews();
+    if (force) toast(track.lyrics?.length ? `Saved ${track.name} + TA/EN lyrics` : `Updated info for ${track.name}`);
+  } finally {
+    enrichingIds.delete(track.id);
+  }
+}
+
+/* ==========================================================================
+   RECENTLY HEARD TRACKER & AI MUSIC ASSISTANT
+   ========================================================================== */
+function recordRecentPlay(track, silentUpdate = false) {
+  if (!track) return;
+  const entry = {
+    id: track.id,
+    name: track.name,
+    artist: track.artist || '',
+    thumb: track.thumb || '',
+    video: !!track.video,
+    previewUrl: track.previewUrl || '',
+    isExternal: !!track.isExternal,
+    playedAt: silentUpdate
+      ? ((S.recentHistory || []).find(r => r.id === track.id)?.playedAt || Date.now())
+      : Date.now()
+  };
+  S.recentHistory = [entry, ...(S.recentHistory || []).filter(r => r.id !== track.id)].slice(0, 20);
+  saveSettings();
+}
+
+function getRecentTracks(limit = 10) {
+  return (S.recentHistory || []).slice(0, limit).map(r => {
+    const local = songs.find(s => s.id === r.id);
+    return local ? { ...local, playedAt: r.playedAt } : r;
+  });
+}
+
+function timeAgo(ts) {
+  if (!ts) return 'Recently';
+  const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  return Math.floor(diff / 86400) + 'd ago';
+}
+
+function analyzeListeningProfile() {
+  const recents = getRecentTracks(6);
+  const topArtists = {};
+  let hasTamil = false;
+  let hasEnglish = false;
+
+  [...recents, ...songs].forEach(s => {
+    if (s.artist) topArtists[s.artist] = (topArtists[s.artist] || 0) + (s.plays || 1);
+    const txt = (s.name || '') + ' ' + (s.artist || '') + ' ' + (s.lyricsTa?.length ? 'தமிழ்' : '');
+    if (TAMIL_RE.test(txt) || /rahman|anirudh|yuvan|harris|ilaiyaraaja|sid sriram|gv prakash|vijay|munbe|hukum|kanmani|vaseegara|rowdy/i.test(txt)) {
+      hasTamil = true;
+    } else {
+      hasEnglish = true;
+    }
+  });
+
+  const sortedArtists = Object.entries(topArtists).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const hour = new Date().getHours();
+  const mood = hour < 11 ? 'Morning Fresh' : hour < 17 ? 'Afternoon Focus' : hour < 21 ? 'Evening Chill' : 'Late Night Vibes';
+
+  return { recents, favArtist: sortedArtists[0] || '', hasTamil, hasEnglish, mood };
+}
+
+function getLocalRecommendations() {
+  const profile = analyzeListeningProfile();
+  const lastId = profile.recents[0]?.id;
+  const candidates = songs.filter(s => s.id !== lastId);
+
+  return candidates.map(s => {
+    let score = 0;
+    let reason = `${profile.mood} pick`;
+    if (profile.favArtist && s.artist && s.artist.toLowerCase().includes(profile.favArtist.toLowerCase())) {
+      score += 40;
+      reason = `Because you listen to ${profile.favArtist}`;
+    } else if ((s.plays || 0) === 0) {
+      score += 25;
+      reason = 'Fresh track in your library';
+    } else if (profile.recents[0]?.pl && s.pl === profile.recents[0].pl) {
+      score += 20;
+      reason = `Same playlist · ${s.pl}`;
+    } else {
+      score += Math.min(15, s.plays || 0);
+      reason = `Popular in your library (${s.plays || 0} plays)`;
+    }
+    return { track: s, score, reason };
+  }).sort((a, b) => b.score - a.score).slice(0, 4);
+}
+
+let aiDiscoverCache = [];
+async function refreshAIDiscover(customQuery) {
+  const statusEl = $('ai-discover-status');
+  if (statusEl) statusEl.textContent = 'Finding picks...';
+
+  const profile = analyzeListeningProfile();
+  const primaryFav = (profile.favArtist || '').split(/[,&]/)[0].trim();
+  const queries = customQuery
+    ? [customQuery]
+    : [
+        primaryFav && !/AGY|Aurora/i.test(primaryFav) ? primaryFav : 'Anirudh Ravichander',
+        profile.hasTamil ? 'A.R. Rahman Tamil' : 'Munbe Vaa Rahman',
+        'Synthwave Chill Lofi'
+      ];
+
+  const responses = await Promise.all(
+    queries.map(q => fetchJsonTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=4`, 6000))
+  );
+
+  const collected = [];
+  const seen = new Set();
+  for (const res of responses) {
+    if (!res?.results) continue;
+    for (const r of res.results) {
+      if (!r.previewUrl || seen.has(r.trackId)) continue;
+      seen.add(r.trackId);
+      collected.push({
+        id: 'ext_' + r.trackId,
+        name: r.trackName,
+        artist: r.artistName,
+        genre: r.primaryGenreName || '',
+        thumb: r.artworkUrl100 ? r.artworkUrl100.replace('100x100bb', '300x300bb') : '',
+        previewUrl: r.previewUrl,
+        video: false,
+        isExternal: true,
+        enriched: false,
+        reason: customQuery ? `AI pick: "${customQuery}"` : `Suggested for ${profile.mood}`
+      });
+    }
+  }
+
+  aiDiscoverCache = collected.slice(0, 6);
+  if (statusEl) statusEl.textContent = aiDiscoverCache.length ? '30s preview + TA/EN' : 'Tap Refresh Picks';
+  renderAIDiscover();
+}
+
+function renderAIDiscover() {
+  const container = $('ai-discover-recs');
+  if (!container) return;
+  if (!aiDiscoverCache.length) {
+    container.innerHTML = '<p style="color:var(--mu); font-size:0.84rem;">Tap Refresh Picks to discover Tamil & English recommendations.</p>';
+    return;
+  }
+  container.innerHTML = aiDiscoverCache.map(item => `
+    <div class="ai-rec-card">
+      <div class="ai-rec-art" style="${getArtworkStyle(item)}">${item.thumb ? '' : esc((item.name[0] || '♪').toUpperCase())}</div>
+      <div class="ai-rec-info">
+        <div class="ai-rec-title">${esc(item.name)}</div>
+        <div class="ai-rec-sub">${esc(item.artist)}${item.genre ? ' · ' + esc(item.genre) : ''}</div>
+        <span class="ai-rec-reason">${esc(item.reason)}</span>
+      </div>
+      <div class="ai-rec-actions">
+        <button class="btn-pill primary" data-ai-preview="${esc(item.id)}" style="padding:6px 11px; font-size:0.74rem;">Preview</button>
+        <button class="btn-pill" data-ai-save="${esc(item.id)}" style="padding:6px 10px; font-size:0.74rem;">Save</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAIView() {
+  const profile = analyzeListeningProfile();
+  $('ai-profile-summary').textContent = profile.recents.length
+    ? `Mood: ${profile.mood} · Last heard: ${profile.recents[0].name}`
+    : `Mood: ${profile.mood} · Play a song to personalize AI`;
+
+  const recents = getRecentTracks(10);
+  $('ai-recent-strip').innerHTML = recents.length
+    ? recents.map(r => `
+        <div class="recent-pill-card" data-recent-play="${esc(r.id)}">
+          <div class="recent-pill-art" style="${getArtworkStyle(r)}">${r.thumb ? '' : esc((r.name[0] || '♪').toUpperCase())}</div>
+          <div class="recent-pill-meta">
+            <span class="recent-pill-title">${esc(r.name)}</span>
+            <span class="recent-pill-sub">${timeAgo(r.playedAt)}</span>
+          </div>
+        </div>
+      `).join('')
+    : '<p style="color:var(--mu); font-size:0.84rem; margin:4px 0;">No recently heard songs yet. Tap any song to start!</p>';
+
+  const localRecs = getLocalRecommendations();
+  $('ai-local-recs').innerHTML = localRecs.length
+    ? localRecs.map(({ track, reason }) => `
+        <div class="ai-rec-card" data-track-id="${esc(track.id)}" style="cursor:pointer;">
+          <div class="ai-rec-art" style="${getArtworkStyle(track)}">${track.thumb ? '' : esc((track.name[0] || '♪').toUpperCase())}</div>
+          <div class="ai-rec-info">
+            <div class="ai-rec-title">${esc(track.name)}</div>
+            <div class="ai-rec-sub">${esc(track.artist || 'Music Track')}</div>
+            <span class="ai-rec-reason">${esc(reason)}</span>
+          </div>
+          <div class="ai-rec-actions">
+            <button class="btn-pill" data-track-id="${esc(track.id)}" style="padding:6px 12px; font-size:0.75rem;">Play</button>
+          </div>
+        </div>
+      `).join('')
+    : '<p style="color:var(--mu); font-size:0.84rem;">Add more songs to get personalized library picks.</p>';
+
+  renderAIDiscover();
+}
+
+function initAIChatGreeting() {
+  const log = $('ai-chat-log');
+  if (!log || log.children.length) return;
+  addChatBubble('bot', 'Vanakkam! Ask me to recommend songs from your recently heard list, discover Tamil & English hits, or auto-fetch lyrics in both Tamil & English.');
+}
+
+function addChatBubble(role, text, chips = []) {
+  const log = $('ai-chat-log');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + role;
+  div.innerHTML = `<div>${esc(text)}</div>` + (chips.length
+    ? `<div class="ai-msg-chips">${chips.map(c => `<button class="ai-msg-chip" ${c.attr}>${esc(c.label)}</button>`).join('')}</div>`
+    : '');
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function handleAIChat(promptText) {
+  const q = (promptText || '').trim();
+  if (!q) return;
+  $('ai-chat-input').value = '';
+  addChatBubble('user', q);
+
+  const lower = q.toLowerCase();
+  const profile = analyzeListeningProfile();
+
+  // Optional live Gemini call if user configured an API key
+  if (S.geminiKey) {
+    try {
+      const ctxInfo = `Recent: ${profile.recents.map(r => r.name + ' by ' + (r.artist || 'unknown')).join(', ')}. Library: ${songs.map(s => s.name).join(', ')}.`;
+      const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(S.geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `You are a concise music & Tamil/English lyrics assistant inside a music player app. Context: ${ctxInfo}. User asks: ${q}. Give 3-4 concrete song recommendations or helpful answer in under 90 words.` }] }]
+        })
+      });
+      if (gRes.ok) {
+        const gData = await gRes.json();
+        const reply = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          addChatBubble('bot', reply);
+          return;
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Built-in Smart Music Assistant (zero API key required)
+  if (/lyric|tamil.*english|auto.*fetch/i.test(lower)) {
+    if (!currentTrack) {
+      addChatBubble('bot', 'Select or play any song first, then I will automatically save its name, artist, and Tamil + English lyrics!');
+      return;
+    }
+    addChatBubble('bot', `Auto-fetching Song Name, Artist & Tamil/English lyrics for "${currentTrack.name}"...`);
+    await autoEnrichTrack(currentTrack, true);
+    addChatBubble('bot', currentTrack.lyrics?.length
+      ? `Done! Saved "${currentTrack.name}" by ${currentTrack.artist || 'Unknown'} with Tamil & English lyrics.`
+      : `Updated metadata for "${currentTrack.name}". If lyrics weren't found automatically, tap "Search on Google" inside Lyrics Studio.`);
+    return;
+  }
+
+  if (/tamil/i.test(lower)) {
+    await refreshAIDiscover('Anirudh A.R. Rahman Tamil hits');
+    const chips = aiDiscoverCache.slice(0, 4).map(x => ({ label: `▶ ${x.name}`, attr: `data-ai-preview="${esc(x.id)}"` }));
+    addChatBubble('bot', 'Here are top Tamil melodies & hits you can preview with auto Tamil + English lyrics:', chips);
+    return;
+  }
+
+  if (/english|chill|synth|lofi/i.test(lower)) {
+    await refreshAIDiscover('Chill English Synthwave');
+    const chips = aiDiscoverCache.slice(0, 4).map(x => ({ label: `▶ ${x.name}`, attr: `data-ai-preview="${esc(x.id)}"` }));
+    addChatBubble('bot', 'Here are English & chill picks tailored for you:', chips);
+    return;
+  }
+
+  if (/recent|history|heard/i.test(lower)) {
+    if (!profile.recents.length) {
+      addChatBubble('bot', 'You have not played any songs yet. Tap any song on Home to start building your history!');
+    } else {
+      const chips = profile.recents.slice(0, 4).map(r => ({ label: `▶ ${r.name}`, attr: `data-recent-play="${esc(r.id)}"` }));
+      addChatBubble('bot', `Your recently heard songs (${profile.mood}):`, chips);
+    }
+    return;
+  }
+
+  // Default: recommend based on recent + search iTunes for query
+  const searchTerm = lower.replace(/recommend|suggest|songs?|music|based on|my|recently|heard|please/gi, '').trim()
+    || (profile.favArtist && !/AGY|Aurora/i.test(profile.favArtist) ? profile.favArtist : 'A.R. Rahman');
+  await refreshAIDiscover(searchTerm);
+  const localChips = getLocalRecommendations().slice(0, 2).map(x => ({ label: `Library: ${x.track.name}`, attr: `data-track-id="${esc(x.track.id)}"` }));
+  const extChips = aiDiscoverCache.slice(0, 3).map(x => ({ label: `▶ ${x.name}`, attr: `data-ai-preview="${esc(x.id)}"` }));
+  addChatBubble('bot', `Based on your ${profile.mood} listening (${profile.recents[0]?.name || 'your library'}), try these picks:`, [...localChips, ...extChips]);
+}
+
+/* AI Assistant Buttons & Events */
+$('btn-ai-refresh').onclick = () => refreshAIDiscover();
+$('btn-ai-clear-history').onclick = () => {
+  S.recentHistory = [];
+  saveSettings();
+  renderAllViews();
+  toast('Listening history cleared');
+};
+$('btn-ai-autotag-all').onclick = async () => {
+  const targets = songs.filter(s => !s.id.startsWith('demo_') && (!s.enriched || !s.lyrics?.length));
+  if (!targets.length) return toast('All songs already have info & lyrics');
+  toast(`Fetching info & TA/EN lyrics for ${targets.length} songs...`);
+  for (const s of targets) await autoEnrichTrack(s, false);
+  toast('Finished updating library metadata & lyrics!');
+};
+$('btn-ai-send').onclick = () => handleAIChat($('ai-chat-input').value);
+$('ai-chat-input').onkeydown = e => { if (e.key === 'Enter') handleAIChat($('ai-chat-input').value); };
+$('btn-save-ai-key').onclick = () => {
+  S.geminiKey = $('input-gemini-key').value.trim();
+  saveSettings();
+  toast(S.geminiKey ? 'Gemini key saved locally' : 'API key cleared (using built-in smart AI)');
+};
+
+document.addEventListener('click', async e => {
+  const pBtn = e.target.closest('[data-ai-prompt]');
+  if (pBtn) { handleAIChat(pBtn.dataset.aiPrompt); return; }
+
+  const prevBtn = e.target.closest('[data-ai-preview]');
+  if (prevBtn) {
+    const ext = aiDiscoverCache.find(x => x.id === prevBtn.dataset.aiPreview);
+    if (ext) {
+      playTrack(ext.id, null, ext);
+      if (window.innerWidth < 960) $('mobile-player-sheet').classList.add('on');
+    }
+    return;
+  }
+
+  const saveBtn = e.target.closest('[data-ai-save]');
+  if (saveBtn) {
+    const ext = aiDiscoverCache.find(x => x.id === saveBtn.dataset.aiSave);
+    if (!ext) return;
+    saveBtn.textContent = 'Saving...';
+    try {
+      const resp = await fetch(ext.previewUrl);
+      const blob = await resp.blob();
+      const newTrack = {
+        id: 'sav_' + Date.now().toString(36),
+        name: ext.name,
+        artist: ext.artist,
+        genre: ext.genre,
+        thumb: ext.thumb,
+        video: false,
+        blob,
+        lyrics: [],
+        lyricsTa: [],
+        lyricsEn: [],
+        pl: 'Favorites',
+        plays: 0,
+        enriched: false
+      };
+      songs.push(newTrack);
+      await dbPut(newTrack);
+      await autoEnrichTrack(newTrack, true);
+      saveBtn.textContent = 'Saved';
+      renderAllViews();
+      toast(`Saved "${newTrack.name}" + lyrics locally!`);
+    } catch (err) {
+      saveBtn.textContent = 'Save';
+      toast('Could not save preview offline');
+    }
+  }
+});
+
+/* ==========================================================================
+   DEFAULT TRENDING SONGS (TAMIL & ENGLISH HITS)
+   ========================================================================== */
+const DEFAULT_TRENDING_SONGS = [
+  {
+    id: 'trend_1',
+    name: 'Hunter Vantaar',
+    artist: 'Anirudh Ravichander, Siddharth Basrur & Arivu',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/65/79/be657915-a8d8-762b-8af7-625a9ebebcc5/196872492156.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/01/d0/0f/01d00ffb-0c19-3b20-aadc-a0955c27eaad/mzaf_7737637377737913284.plus.aac.p.m4a',
+    searchQuery: 'Hunter Vantaar Anirudh'
+  },
+  {
+    id: 'trend_2',
+    name: 'Manasilaayo',
+    artist: 'Anirudh Ravichander, Malaysia Vasudevan, Deepthi Suresh & Yugendran Vasudevan',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b5/fa/46/b5fa4632-dd53-32fc-25fc-e390940f7a43/196872454130.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/30/99/f2/3099f2ba-3cd8-a550-8d27-0a017114e788/mzaf_11773666600179531441.plus.aac.p.m4a',
+    searchQuery: 'Manasilaayo Anirudh'
+  },
+  {
+    id: 'trend_3',
+    name: 'Hukum - Thalaivar Alappara',
+    artist: 'Anirudh Ravichander & Super Subu',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/2c/df/14/2cdf140e-6d11-a98d-bfbf-bc5e30c3c4a1/197189528187.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8e/92/8d/8e928d01-421f-b5fd-e550-6f78f65c0946/mzaf_12861274908972800573.plus.aac.p.m4a',
+    searchQuery: 'Hukum Jailer Anirudh'
+  },
+  {
+    id: 'trend_4',
+    name: 'Arabic Kuthu',
+    artist: 'Anirudh Ravichander & Jonita Gandhi',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e9/19/b9/e919b921-d5a8-9e9a-8508-3551da375aee/196626458629.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/ac/9a/58ac9a48-9e3e-15c9-5085-3a13a6187992/mzaf_12322264242631159198.plus.aac.p.m4a',
+    searchQuery: 'Arabic Kuthu Anirudh'
+  },
+  {
+    id: 'trend_5',
+    name: 'Matta',
+    artist: 'Yuvan Shankar Raja, Shenbagaraj, Velu, Sam, Narayanan Ravishankar & Vivek',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/42/f4/e9/42f4e9cd-e462-d51b-d044-d1fc19476844/8903431014672_cover.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/34/b0/6234b0ca-b4b9-8d1d-184c-4bd78929b00b/mzaf_4166798120980703926.plus.aac.p.m4a',
+    searchQuery: 'Matta Yuvan Shankar Raja'
+  },
+  {
+    id: 'trend_6',
+    name: 'Badass',
+    artist: 'Anirudh Ravichander',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f7/20/67/f720671c-c971-4c3d-a20e-a0ee1fedfa9e/196871508544.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/f0/5e/65f05ec9-7f62-1e82-1117-b6eb3c7bb73e/mzaf_2531343737215230683.plus.aac.p.m4a',
+    searchQuery: 'Badass Leo Anirudh'
+  },
+  {
+    id: 'trend_7',
+    name: 'Naa Ready',
+    artist: 'Anirudh Ravichander, Vijay & Asal Kolaar',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b0/bf/d4/b0bfd46c-da95-2f95-1f7d-a75aa51c2465/196871252386.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/60/45/bc/6045bcf3-badc-db56-d044-adf6b14b0816/mzaf_7981634368973271980.plus.aac.p.m4a',
+    searchQuery: 'Naa Ready Leo Anirudh'
+  },
+  {
+    id: 'trend_8',
+    name: 'Munbe Vaa',
+    artist: 'A.R. Rahman, Shreya Ghoshal & Naresh Iyer',
+    genre: 'Soundtrack',
+    pl: 'Tamil Melodies',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/7f/e5/dc/7fe5dcf4-1944-3266-9443-113a6c6fd2ac/8904337276584.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/16/ca/14/16ca14e9-0f3c-9aeb-9715-fecee97a3fa6/mzaf_9113554670412044969.plus.aac.p.m4a',
+    searchQuery: 'Munbe Vaa AR Rahman'
+  },
+  {
+    id: 'trend_9',
+    name: 'Katchi Sera',
+    artist: 'Sai Abhyankkar',
+    genre: 'Tamil',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/80/df/08/80df0808-17e7-ab41-5972-fec5f83e3819/cover.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/92/be/1a92be4c-5469-de62-8755-a8077ae97468/mzaf_13901935643477183705.plus.aac.p.m4a',
+    searchQuery: 'Katchi Sera Sai Abhyankkar'
+  },
+  {
+    id: 'trend_10',
+    name: 'Aasa Kooda',
+    artist: 'Sai Abhyankkar & Sai Smriti',
+    genre: 'Indie Pop',
+    pl: 'Tamil Trending',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/39/42/ba/3942ba45-40bd-5d0a-d7ad-0595f1336f3f/cover.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7d/cf/b4/7dcfb491-bc94-a3b7-58eb-955d86b87304/mzaf_11729642638473227575.plus.aac.p.m4a',
+    searchQuery: 'Aasa Kooda Sai Abhyankkar'
+  },
+  {
+    id: 'trend_11',
+    name: 'Die With A Smile',
+    artist: 'Lady Gaga & Bruno Mars',
+    genre: 'Pop',
+    pl: 'English Hits',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/6a/99/076a99ed-b946-431b-6f1f-54fa187ca5bd/mzaf_8102882277995122875.plus.aac.p.m4a',
+    searchQuery: 'Die With A Smile Bruno Mars'
+  },
+  {
+    id: 'trend_12',
+    name: 'APT.',
+    artist: 'ROSÉ & Bruno Mars',
+    genre: 'Pop',
+    pl: 'English Hits',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/1a/7d/2d1a7d91-587e-0ceb-d434-327bd66d9e86/075679628312.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/15/38/7a1538f3-f41a-a2eb-0f24-8eb6712ee043/mzaf_7740628412097685267.plus.aac.p.m4a',
+    searchQuery: 'APT Bruno Mars Rose'
+  },
+  {
+    id: 'trend_13',
+    name: 'Blinding Lights',
+    artist: 'The Weeknd',
+    genre: 'R&B/Soul',
+    pl: 'English Hits',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6f/bc/e6/6fbce6c4-c38c-72d8-4fd0-66cfff32f679/20UMGIM12176.rgb.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/19/d6/60/19d660ff-e3a9-8377-15a3-ce4b28e89cac/mzaf_18422426156481158187.plus.aac.p.m4a',
+    searchQuery: 'Blinding Lights After Hours The Weeknd'
+  },
+  {
+    id: 'trend_14',
+    name: 'BIRDS OF A FEATHER',
+    artist: 'Billie Eilish',
+    genre: 'Alternative',
+    pl: 'English Hits',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/31/d3/3431d34e-847f-5d66-df83-0bce688d997e/mzaf_18106743962423782018.plus.aac.p.m4a',
+    searchQuery: 'Birds of a Feather Billie Eilish'
+  },
+  {
+    id: 'trend_15',
+    name: 'Shape of You',
+    artist: 'Ed Sheeran',
+    genre: 'Pop',
+    pl: 'English Hits',
+    thumb: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/c7/4f/44c74f0d-72dc-6143-d4d0-ba14d661ca0d/mzaf_9566898362556366703.plus.aac.p.m4a',
+    searchQuery: 'Shape of You Ed Sheeran'
+  }
+];
+
+/**
+ * Seeds curated default trending Tamil & English songs into IndexedDB and ensures their playlists exist.
+ */
+async function seedTrendingSongs(force = false) {
+  let plChanged = false;
+  for (const name of ['Favorites', 'Tamil Trending', 'Tamil Melodies', 'English Hits']) {
+    if (!playlists.includes(name)) {
+      playlists.push(name);
+      plChanged = true;
+    }
+  }
+  if (plChanged) savePlaylists();
+
+  const existingIds = new Set(songs.map(s => s.id));
+  let added = 0;
+  for (const item of DEFAULT_TRENDING_SONGS) {
+    if (existingIds.has(item.id)) continue;
+    const track = {
+      ...item,
+      video: false,
+      lyrics: [],
+      lyricsTa: [],
+      lyricsEn: [],
+      plays: 0,
+      enriched: false
+    };
+    songs.push(track);
+    await dbPut(track);
+    added++;
+  }
+
+  if (added > 0 && force) {
+    queue = songs.map(s => s.id);
+    if (!currentTrack && songs.length) {
+      currentTrack = songs.find(s => s.id.startsWith('trend_')) || songs[0];
+      syncActiveLyricsFromTrack(currentTrack);
+      updateStageUI(currentTrack);
+      updateMiniPlayer(currentTrack);
+      updateHeroBanner();
+    }
+    renderAllViews();
+  }
+  return added;
+}
 </script>
 </body>
 </html>
