@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-music-pwa-v5';
+const CACHE_NAME = 'my-music-pwa-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const APP_SHELL = [
   './app-v3.js',
   './admin-studio.css',
   './admin-studio.js',
+  './admin-bulk.css',
+  './admin-bulk.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png'

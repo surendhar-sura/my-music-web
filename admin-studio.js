@@ -246,16 +246,16 @@
       badge.className = 'adm-role-badge ok';
       badge.textContent = 'Admin Verified';
       lbl.textContent = st.displayName || st.email || 'Admin';
-      sub.textContent = `UID: ${st.uid} · Write access enabled for central catalog.`;
+      sub.textContent = `Verified admin (${st.email}) · Upload, publish & delete enabled.`;
       $('adm-btn-signin').hidden = true;
       $('adm-btn-copyuid').hidden = false;
     } else {
       badge.className = 'adm-role-badge ro';
       badge.textContent = 'Read-Only User';
       lbl.textContent = st.displayName || st.email || 'User';
-      sub.textContent = `UID: ${st.uid} · Add this UID to Firestore collection "admins" to enable Admin writes.`;
+      sub.textContent = 'Restricted: only verified admin (surendhar21clever@gmail.com) can manage central music.';
       $('adm-btn-signin').hidden = true;
-      $('adm-btn-copyuid').hidden = false;
+      $('adm-btn-copyuid').hidden = true;
     }
   }
 

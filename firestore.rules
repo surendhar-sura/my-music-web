@@ -2,21 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && (
-        request.auth.token.admin == true ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
-    }
-
-    // Admin role registry — readable by the signed-in user to check own role; never writable from client
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      return request.auth != null
+        && request.auth.token.email == 'surendhar21clever@gmail.com'
+        && request.auth.token.email_verified == true;
     }
 
     // Central Music Catalog
-    // - Normal users can read ONLY published tracks
-    // - Verified admins can read all drafts/pending/failed tracks and create/update/delete
+    // - Anyone can read ONLY published tracks
+    // - Only verified admin (surendhar21clever@gmail.com) can read drafts/pending/failed and create/update/delete
     match /catalog_songs/{songId} {
       allow read: if resource.data.publicationStatus == 'published' || isAdmin();
       allow create, update, delete: if isAdmin();

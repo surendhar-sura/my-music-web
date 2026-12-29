@@ -71,27 +71,19 @@ export function getStatus() {
   };
 }
 
+const ADMIN_EMAIL = 'surendhar21clever@gmail.com';
+
 export async function checkAdminRole(user = currentUser) {
   if (!user) { isAdminVerified = false; notify(); return false; }
-  try {
-    const tokenRes = await user.getIdTokenResult(false);
-    if (tokenRes?.claims?.admin === true) {
-      isAdminVerified = true;
-      notify();
-      return true;
-    }
-  } catch {}
-  if (db) {
-    try {
-      const snap = await getDoc(doc(db, 'admins', user.uid));
-      isAdminVerified = snap.exists();
-      notify();
-      return isAdminVerified;
-    } catch {}
+  const emailMatch = (user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified === true;
+  if (!emailMatch) {
+    isAdminVerified = false;
+    notify();
+    return false;
   }
-  isAdminVerified = false;
+  isAdminVerified = true;
   notify();
-  return false;
+  return true;
 }
 
 export function onStatusChange(fn) {
@@ -180,11 +172,13 @@ export async function listAdminCatalog() {
 
 export async function updateCatalogStatus(songId, publicationStatus) {
   if (!db) throw new Error('Firestore unavailable');
+  if (!isAdminVerified) throw new Error('Admin access required');
   await updateDoc(doc(db, 'catalog_songs', songId), { publicationStatus, updatedAt: Date.now() });
 }
 
 export async function deleteCatalogSong(songId, storagePath, artworkPath) {
   if (!db) throw new Error('Firestore unavailable');
+  if (!isAdminVerified) throw new Error('Admin access required');
   await deleteDoc(doc(db, 'catalog_songs', songId));
   if (storage && storagePath) {
     try { await deleteObject(storageRef(storage, storagePath)); } catch {}
@@ -196,6 +190,7 @@ export async function deleteCatalogSong(songId, storagePath, artworkPath) {
 
 export async function saveCatalogMetadata(songId, record) {
   if (!db) throw new Error('Firestore unavailable');
+  if (!isAdminVerified) throw new Error('Admin access required');
   await setDoc(doc(db, 'catalog_songs', songId), { ...record, updatedAt: Date.now() }, { merge: true });
 }
 
@@ -204,8 +199,9 @@ export async function saveCatalogMetadata(songId, record) {
  * under music/{lang}/{songId}/audio.{ext} (or ringtones/{songId}/audio.{ext}) and artwork/{songId}/cover.{ext}.
  * Saves ONLY metadata inside Firestore catalog_songs (never audio binaries).
  */
-export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgress }) {
+export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgress, onTask }) {
   if (!storage || !db) throw new Error('Firebase Storage/Firestore not initialized');
+  if (!isAdminVerified) throw new Error('Unauthorized: only the verified admin account can upload to the central library.');
   const songId = meta.songId || ('song_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
   const rawExt = ((audioFile.name || 'audio.mp3').split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
   const langSlug = (meta.language || 'tamil').toLowerCase().replace(/[^a-z0-9]/g, '') || 'tamil';
@@ -218,6 +214,7 @@ export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgre
     const task = uploadBytesResumable(storageRef(storage, audioPath), audioFile, {
       contentType: audioFile.type || 'audio/mpeg'
     });
+    if (typeof onTask === 'function') onTask(task);
     task.on('state_changed',
       snap => onProgress?.(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
       reject,

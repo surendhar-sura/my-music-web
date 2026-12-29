@@ -1,0 +1,72 @@
+/* ==========================================================================
+   MY MUSIC — ADMIN BULK UPLOAD & STRICT AUTH GATE
+   ========================================================================== */
+.blk-dropzone {
+  padding: 20px 14px;
+  border-radius: 14px;
+  border: 2px dashed rgba(31,199,160,.45);
+  background: rgba(31,199,160,.05);
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--mu, #94a3b8);
+  cursor: pointer;
+  margin: 10px 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+.blk-dropzone.over {
+  background: rgba(31,199,160,.14);
+  border-color: var(--accent-a, #1fc7a0);
+  color: var(--tx, #eef2f9);
+}
+.blk-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255,255,255,.12));
+  background: var(--bg, #0f131b);
+  margin-bottom: 8px;
+}
+.blk-row-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr 0.65fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.blk-row-grid input,
+.blk-row-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(255,255,255,.14));
+  background: var(--card, #181e2a);
+  color: var(--tx, #eef2f9);
+  font-size: 0.78rem;
+}
+.blk-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--mu, #94a3b8);
+}
+.blk-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.blk-kpi {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg, #0f131b);
+  border: 1px solid var(--line, rgba(255,255,255,.08));
+  font-size: 0.72rem;
+  color: var(--mu, #94a3b8);
+}
+.blk-kpi strong { display: block; font-size: 1rem; color: var(--tx, #eef2f9); }
+.blk-hidden-admin { display: none !important; }
+@media (max-width: 680px) {
+  .blk-row-grid { grid-template-columns: 1fr 1fr; }
+}
