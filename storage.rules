@@ -1,16 +1,35 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Public Central Authorized Audio & Artwork (read-only; upload via Firebase Console or Admin)
-    match /catalog/audio/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
     }
-    match /catalog/artwork/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+    function validAudio() {
+      return request.resource.contentType.matches('audio/.*')
+        && request.resource.size > 0
+        && request.resource.size < 50 * 1024 * 1024;
     }
-    // Private User Uploads (only the owning authenticated user can read/write)
+    function validImage() {
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.size > 0
+        && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // Organized Central Music Storage
+    match /music/{lang}/{songId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && validAudio();
+    }
+    match /ringtones/{songId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && validAudio();
+    }
+    match /artwork/{songId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && validImage();
+    }
+
+    // Private per-user storage
     match /users/{userId}/{allPaths=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }

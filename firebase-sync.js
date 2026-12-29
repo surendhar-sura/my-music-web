@@ -18,13 +18,18 @@ import {
   doc,
   getDoc,
   getDocs,
-  setDoc
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {
   getStorage,
   ref as storageRef,
   uploadBytesResumable,
-  getDownloadURL
+  getDownloadURL,
+  deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
 const firebaseConfig = {
@@ -42,6 +47,7 @@ let auth = null;
 let db = null;
 let storage = null;
 let currentUser = null;
+let isAdminVerified = false;
 let listeners = [];
 
 const notify = () => {
@@ -57,11 +63,35 @@ export function getStatus() {
     projectId: firebaseConfig.projectId,
     signedIn: !!currentUser,
     isAnonymous: !!currentUser?.isAnonymous,
+    isAdmin: !!isAdminVerified,
     uid: currentUser?.uid || null,
     displayName: currentUser?.displayName || (currentUser?.isAnonymous ? 'Guest Sync' : ''),
     email: currentUser?.email || '',
     photoURL: currentUser?.photoURL || ''
   };
+}
+
+export async function checkAdminRole(user = currentUser) {
+  if (!user) { isAdminVerified = false; notify(); return false; }
+  try {
+    const tokenRes = await user.getIdTokenResult(false);
+    if (tokenRes?.claims?.admin === true) {
+      isAdminVerified = true;
+      notify();
+      return true;
+    }
+  } catch {}
+  if (db) {
+    try {
+      const snap = await getDoc(doc(db, 'admins', user.uid));
+      isAdminVerified = snap.exists();
+      notify();
+      return isAdminVerified;
+    } catch {}
+  }
+  isAdminVerified = false;
+  notify();
+  return false;
 }
 
 export function onStatusChange(fn) {
@@ -74,9 +104,9 @@ try {
   db = getFirestore(app);
   storage = getStorage(app);
   analyticsSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
-  onAuthStateChanged(auth, user => {
+  onAuthStateChanged(auth, async user => {
     currentUser = user;
-    notify();
+    await checkAdminRole(user);
   });
 } catch (err) {
   console.warn('[Firebase] Running in local-only mode:', err?.message || err);
@@ -110,12 +140,14 @@ export async function fetchCentralCatalog() {
   const songs = [];
   const ringtones = [];
   try {
-    const sSnap = await getDocs(collection(db, 'catalog_songs'));
+    const qPub = query(collection(db, 'catalog_songs'), where('publicationStatus', '==', 'published'));
+    const sSnap = await getDocs(qPub);
     for (const d of sSnap.docs) {
       const data = d.data();
       let audioUrl = data.audioUrl || data.fullAudioUrl || '';
-      if (!audioUrl && data.audioStoragePath && storage) {
-        try { audioUrl = await getDownloadURL(storageRef(storage, data.audioStoragePath)); } catch {}
+      const path = data.storagePath || data.audioStoragePath || '';
+      if (!audioUrl && path && storage) {
+        try { audioUrl = await getDownloadURL(storageRef(storage, path)); } catch {}
       }
       songs.push({
         id: d.id,
@@ -124,9 +156,10 @@ export async function fetchCentralCatalog() {
         artist: data.artist || 'Unknown Artist',
         thumb: data.artworkUrl || data.thumb || '',
         audioUrl,
-        allowDownload: data.allowDownload === true,
+        storagePath: path,
+        allowDownload: data.downloadAllowed === true || data.allowDownload === true,
         source: 'firebase',
-        availability: data.availability || 'online'
+        availability: 'online'
       });
     }
   } catch {}
@@ -137,18 +170,54 @@ export async function fetchCentralCatalog() {
   return { songs, ringtones };
 }
 
+export async function listAdminCatalog() {
+  if (!db) return [];
+  const snap = await getDocs(collection(db, 'catalog_songs'));
+  const items = [];
+  snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+  return items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+export async function updateCatalogStatus(songId, publicationStatus) {
+  if (!db) throw new Error('Firestore unavailable');
+  await updateDoc(doc(db, 'catalog_songs', songId), { publicationStatus, updatedAt: Date.now() });
+}
+
+export async function deleteCatalogSong(songId, storagePath, artworkPath) {
+  if (!db) throw new Error('Firestore unavailable');
+  await deleteDoc(doc(db, 'catalog_songs', songId));
+  if (storage && storagePath) {
+    try { await deleteObject(storageRef(storage, storagePath)); } catch {}
+  }
+  if (storage && artworkPath) {
+    try { await deleteObject(storageRef(storage, artworkPath)); } catch {}
+  }
+}
+
+export async function saveCatalogMetadata(songId, record) {
+  if (!db) throw new Error('Firestore unavailable');
+  await setDoc(doc(db, 'catalog_songs', songId), { ...record, updatedAt: Date.now() }, { merge: true });
+}
+
 /**
- * Admin-friendly uploader: stores authorized audio + artwork in Firebase Storage
- * and metadata inside Firestore catalog_songs (never stores audio blobs inside Firestore).
+ * Unified Admin Uploader: stores authorized full-length audio & artwork in Firebase Storage
+ * under music/{lang}/{songId}/audio.{ext} (or ringtones/{songId}/audio.{ext}) and artwork/{songId}/cover.{ext}.
+ * Saves ONLY metadata inside Firestore catalog_songs (never audio binaries).
  */
 export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgress }) {
   if (!storage || !db) throw new Error('Firebase Storage/Firestore not initialized');
-  const songId = 'fb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-  const safeName = (audioFile.name || 'track.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const audioPath = `catalog/audio/${songId}_${safeName}`;
+  const songId = meta.songId || ('song_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+  const rawExt = ((audioFile.name || 'audio.mp3').split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const langSlug = (meta.language || 'tamil').toLowerCase().replace(/[^a-z0-9]/g, '') || 'tamil';
+  const isRingtone = meta.category === 'Popular Ringtones' || meta.isRingtone === true;
+  const audioPath = isRingtone
+    ? `ringtones/${songId}/audio.${rawExt}`
+    : `music/${langSlug}/${songId}/audio.${rawExt}`;
 
   const audioUrl = await new Promise((resolve, reject) => {
-    const task = uploadBytesResumable(storageRef(storage, audioPath), audioFile);
+    const task = uploadBytesResumable(storageRef(storage, audioPath), audioFile, {
+      contentType: audioFile.type || 'audio/mpeg'
+    });
     task.on('state_changed',
       snap => onProgress?.(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
       reject,
@@ -156,34 +225,42 @@ export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgre
     );
   });
 
-  let artworkUrl = '';
+  let artworkUrl = meta.artworkUrl || '';
   let artworkPath = '';
   if (artworkFile) {
-    const safeArt = (artworkFile.name || 'cover.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
-    artworkPath = `catalog/artwork/${songId}_${safeArt}`;
-    const artRef = storageRef(storage, artworkPath);
+    const artExt = ((artworkFile.name || 'cover.jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    artworkPath = `artwork/${songId}/cover.${artExt}`;
     await new Promise((resolve, reject) => {
-      const t = uploadBytesResumable(artRef, artworkFile);
+      const t = uploadBytesResumable(storageRef(storage, artworkPath), artworkFile, {
+        contentType: artworkFile.type || 'image/jpeg'
+      });
       t.on('state_changed', null, reject, resolve);
     });
-    artworkUrl = await getDownloadURL(artRef);
+    artworkUrl = await getDownloadURL(storageRef(storage, artworkPath));
   }
 
   const record = {
-    title: meta.title || safeName,
+    songId,
+    title: meta.title || audioFile.name,
     artist: meta.artist || 'Unknown Artist',
     album: meta.album || '',
-    genre: meta.genre || 'Music',
     language: meta.language || 'Tamil',
-    duration: Number(meta.duration) || 0,
+    category: meta.category || 'Trending Songs',
+    genre: meta.genre || meta.category || 'Music',
+    duration: Math.round(Number(meta.duration) || 0),
+    storagePath: audioPath,
     audioStoragePath: audioPath,
     audioUrl,
     artworkPath,
     artworkUrl,
-    allowDownload: !!meta.allowDownload,
-    playlists: Array.isArray(meta.playlists) ? meta.playlists : [],
+    fileName: audioFile.name || '',
+    fileSize: audioFile.size || 0,
+    downloadAllowed: !!meta.downloadAllowed,
+    allowDownload: !!meta.downloadAllowed,
+    publicationStatus: meta.publicationStatus || 'ready_to_publish',
+    sourceType: meta.sourceType || 'admin_upload',
     releaseDate: meta.releaseDate || new Date().toISOString().slice(0, 10),
-    availability: 'online',
+    plays: 0,
     createdAt: Date.now()
   };
 
@@ -258,10 +335,15 @@ export async function syncUserDataDown() {
 window.MyMusicCloud = {
   getStatus,
   onStatusChange,
+  checkAdminRole,
   signInGoogle,
   signInGuest,
   logout,
   fetchCentralCatalog,
+  listAdminCatalog,
+  updateCatalogStatus,
+  deleteCatalogSong,
+  saveCatalogMetadata,
   uploadCatalogSong,
   syncUserDataUp,
   syncUserDataDown
