@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-music-pwa-v4';
+const CACHE_NAME = 'my-music-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',

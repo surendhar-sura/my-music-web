@@ -172,15 +172,20 @@
           </div>
         </div>
 
-        <!-- TAB: DISCOVER SOURCES (METHOD A) -->
+        <!-- TAB: DISCOVER SOURCES (METHOD A — AUTOMATED IMPORT PIPELINE) -->
         <div id="adm-panel-discover" hidden>
           <div class="adm-card">
-            <h4>Method A — Authorized Music Discovery</h4>
-            <p class="adm-sub">Search metadata, artwork, duration, and release info from iTunes Search API. Any 30-second preview is strictly labeled <b>PREVIEW ONLY</b> and cannot be published as a full-length song.</p>
+            <h4>Method A — Automated Authorized Music Import</h4>
+            <p class="adm-sub">Searches <b>Internet Archive (Creative Commons / Public Domain)</b> for downloadable full-length audio and <b>iTunes Search</b> for commercial metadata. Only explicitly licensed full-length tracks can auto-import; 30-second previews are strictly blocked and routed to manual upload.</p>
             <div class="v2-search-bar">
-              <input id="adm-disc-q" type="search" placeholder="Search song title, artist, album..." />
+              <input id="adm-disc-q" type="search" placeholder="Search song title, artist, genre (e.g. piano, lofi, tamil)..." />
               <button class="btn-pill primary" id="adm-disc-btn">Search</button>
             </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+              <input id="adm-auto-url" type="url" placeholder="Or paste an authorized direct full-length audio URL (.mp3/.m4a/.wav)..." style="flex:1;min-width:200px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:0.8rem;" />
+              <button class="btn-pill primary" id="adm-auto-url-btn" style="font-size:0.78rem;">Auto-Import URL</button>
+            </div>
+            <div id="adm-auto-log" class="adm-meta-box" hidden style="display:block;font-size:0.78rem;line-height:1.5;"></div>
             <div class="v2-list" id="adm-disc-results"></div>
           </div>
         </div>
@@ -311,31 +316,155 @@
     }
   }
 
+  function logAuto(msg) {
+    const box = $('adm-auto-log');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML += `<div>${esc(msg)}</div>`;
+  }
+
+  async function runAutoImportFromBlob({ url, title, artist, language, licenseUrl, sourceProvider }) {
+    const box = $('adm-auto-log');
+    if (box) { box.hidden = false; box.innerHTML = ''; }
+    const st = window.MyMusicCloud?.getStatus?.();
+    if (!st?.signedIn || !st?.isAdmin) {
+      logAuto('⛔ Admin role required. Sign in with Google and verify /admins/{uid} first.');
+      return;
+    }
+
+    try {
+      logAuto(`1/6 Checking authorized source (${sourceProvider})...`);
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} retrieving audio`);
+      const blob = await resp.blob();
+      if (!blob || blob.size < 20000) throw new Error('Audio file too small or invalid.');
+      const mime = blob.type && blob.type.startsWith('audio/') ? blob.type : 'audio/mpeg';
+      const ext = url.toLowerCase().includes('.wav') ? 'wav' : url.toLowerCase().includes('.m4a') ? 'm4a' : url.toLowerCase().includes('.ogg') ? 'ogg' : 'mp3';
+      const file = new File([blob], `${title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40)}.${ext}`, { type: mime });
+
+      logAuto(`2/6 Downloaded ${fmtBytes(file.size)}. Verifying actual audio duration...`);
+      const dur = await probeAudioDuration(file);
+      if (dur <= 0) throw new Error('Could not decode valid audio duration.');
+      if (dur <= 35) throw new Error(`Blocked: audio is only ${fmtDur(dur)} (preview-length). Never publishing 30s previews as full songs.`);
+      logAuto(`3/6 Full-length audio verified (${fmtDur(dur)}). Checking duplicates...`);
+
+      const norm = s => (s || '').toLowerCase().trim();
+      const dup = adminCatalog.find(x => norm(x.title) === norm(title) && norm(x.artist) === norm(artist));
+      if (dup) throw new Error(`Duplicate detected: "${title}" already exists in catalog.`);
+
+      logAuto(`4/6 Uploading complete audio to Firebase Storage...`);
+      const rec = await window.MyMusicCloud.uploadCatalogSong({
+        audioFile: file,
+        artworkFile: null,
+        meta: {
+          title,
+          artist,
+          language: language || 'Tamil',
+          category: 'Trending Songs',
+          duration: dur,
+          downloadAllowed: true,
+          publicationStatus: 'published',
+          sourceType: 'authorized_auto_import',
+          licenseUrl: licenseUrl || ''
+        },
+        onProgress: p => {
+          if (p % 25 === 0 || p === 100) logAuto(`   Upload progress: ${p}%`);
+        }
+      });
+
+      logAuto(`5/6 Saved metadata to Firestore (${rec.storagePath}).`);
+      adminCatalog.unshift(rec);
+      renderAdminCatalog();
+      logAuto(`6/6 Published "${rec.title}" (${fmtDur(rec.duration)}) to Firebase Music Library ✓`);
+      toast(`Auto-imported & published "${rec.title}"!`);
+    } catch (err) {
+      logAuto(`❌ Pipeline stopped: ${err.message || err}`);
+      toast(err.message || 'Auto-import failed');
+    }
+  }
+
+  async function importFromInternetArchive(identifier, title, creator, licenseUrl) {
+    const box = $('adm-auto-log');
+    if (box) { box.hidden = false; box.innerHTML = ''; }
+    logAuto(`Inspecting Internet Archive item "${identifier}"...`);
+    try {
+      const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`);
+      const j = await r.json();
+      const files = j.files || [];
+      const audio = files.find(f => /\.(mp3|m4a|ogg|wav)$/i.test(f.name) && (Number(f.size) || 0) > 200000);
+      if (!audio) throw new Error('No full-length downloadable MP3/M4A/OGG/WAV file found in this item.');
+      const dlUrl = `https://archive.org/download/${encodeURIComponent(identifier)}/${encodeURIComponent(audio.name)}`;
+      await runAutoImportFromBlob({
+        url: dlUrl,
+        title: title || identifier,
+        artist: creator || 'Archive Artist',
+        language: /tamil/i.test(`${title} ${creator}`) ? 'Tamil' : 'English',
+        licenseUrl: licenseUrl || '',
+        sourceProvider: 'Internet Archive (CC/PD)'
+      });
+    } catch (err) {
+      logAuto(`❌ ${err.message || err}`);
+    }
+  }
+
   async function runDiscoverySearch() {
     const q = $('adm-disc-q').value.trim();
     if (!q) return;
     const out = $('adm-disc-results');
-    out.innerHTML = '<p style="color:var(--mu);font-size:0.82rem;">Searching iTunes Search API...</p>';
-    try {
-      const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=10`);
-      const j = await r.json();
-      discoveryResults = j.results || [];
-      out.innerHTML = discoveryResults.length ? discoveryResults.map(x => `
+    const logBox = $('adm-auto-log');
+    if (logBox) { logBox.hidden = true; logBox.innerHTML = ''; }
+    out.innerHTML = '<p style="color:var(--mu);font-size:0.82rem;">Searching Internet Archive (CC/PD full tracks) & iTunes Search (metadata)...</p>';
+
+    const [iaRes, itRes] = await Promise.all([
+      fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`mediatype:audio AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND (${q})`)}&fl[]=identifier,title,creator,licenseurl&rows=6&output=json`)
+        .then(r => r.json()).catch(() => null),
+      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=6`)
+        .then(r => r.json()).catch(() => null)
+    ]);
+
+    const iaDocs = iaRes?.response?.docs || [];
+    const itDocs = itRes?.results || [];
+    let html = '';
+
+    if (iaDocs.length) {
+      html += iaDocs.map(d => {
+        const title = Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier);
+        const creator = Array.isArray(d.creator) ? d.creator[0] : (d.creator || 'Public Archive');
+        const lic = d.licenseurl || '';
+        return `
+          <div class="v2-item">
+            <div class="v2-item-art" style="background:linear-gradient(135deg,#22c55e,#0ea5e9);">CC</div>
+            <div class="v2-item-info">
+              <div class="v2-item-title">${esc(title)}</div>
+              <div class="v2-item-sub">${esc(creator)} · Internet Archive (Licensed/PD)</div>
+              <span class="adm-status-pill published">Authorized Full-Track Import</span>
+            </div>
+            <div class="v2-item-actions">
+              <button class="btn-pill primary" data-adm-ia="${esc(d.identifier)}" data-ia-title="${esc(title)}" data-ia-artist="${esc(creator)}" data-ia-lic="${esc(lic)}" style="padding:6px 10px;font-size:0.72rem;">Auto-Import</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (itDocs.length) {
+      html += itDocs.map(x => `
         <div class="v2-item">
           <div class="v2-item-art" style="background-image:url('${(x.artworkUrl100 || '').replace(/'/g, '%27')}');"></div>
           <div class="v2-item-info">
             <div class="v2-item-title">${esc(x.trackName)}</div>
             <div class="v2-item-sub">${esc(x.artistName)} · ${fmtDur((x.trackTimeMillis || 0) / 1000)} · iTunes Search</div>
-            <span class="adm-status-pill preview_only">PREVIEW ONLY (30s) — Upload full file in Method B</span>
+            <span class="adm-status-pill preview_only">PREVIEW ONLY (30s) — Auto-import blocked</span>
           </div>
           <div class="v2-item-actions">
+            <button class="btn-pill" data-adm-prefill="${esc(x.trackName)}" data-pf-artist="${esc(x.artistName)}" style="padding:6px 10px;font-size:0.72rem;">Upload Full →</button>
             <a class="btn-pill" href="${esc(x.trackViewUrl || '#')}" target="_blank" rel="noopener" style="padding:6px 10px;font-size:0.72rem;text-decoration:none;">Source ↗</a>
           </div>
         </div>
-      `).join('') : '<p style="color:var(--mu);font-size:0.82rem;">No results found.</p>';
-    } catch {
-      out.innerHTML = '<p class="adm-err">Discovery search failed. Check your connection.</p>';
+      `).join('');
     }
+
+    out.innerHTML = html || '<p style="color:var(--mu);font-size:0.82rem;">No authorized full-track or metadata results found. Use Method B manual upload.</p>';
   }
 
   async function executeManualUpload(publishNow) {
@@ -428,6 +557,19 @@
     $('adm-btn-refresh')?.addEventListener('click', refreshAdminStudio);
     $('adm-disc-btn')?.addEventListener('click', runDiscoverySearch);
     $('adm-disc-q')?.addEventListener('keydown', e => { if (e.key === 'Enter') runDiscoverySearch(); });
+    $('adm-auto-url-btn')?.addEventListener('click', () => {
+      const url = $('adm-auto-url').value.trim();
+      if (!url) return toast('Paste a valid authorized audio URL first');
+      const guessName = (url.split('/').pop() || 'Imported Track').split('?')[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      runAutoImportFromBlob({
+        url,
+        title: guessName,
+        artist: 'Authorized Source',
+        language: 'Tamil',
+        licenseUrl: 'admin_declared_authorized',
+        sourceProvider: 'Direct Authorized URL'
+      });
+    });
     $('adm-btn-upload-draft')?.addEventListener('click', () => executeManualUpload(false));
     $('adm-btn-upload-pub')?.addEventListener('click', () => executeManualUpload(true));
 
@@ -470,6 +612,19 @@
     });
 
     document.addEventListener('click', async e => {
+      const ia = e.target.closest('[data-adm-ia]');
+      if (ia) {
+        await importFromInternetArchive(ia.dataset.admIa, ia.dataset.iaTitle, ia.dataset.iaArtist, ia.dataset.iaLic);
+        return;
+      }
+      const pf = e.target.closest('[data-adm-prefill]');
+      if (pf) {
+        $('adm-in-title').value = pf.dataset.admPrefill || '';
+        $('adm-in-artist').value = pf.dataset.pfArtist || '';
+        document.querySelector('#adm-tabs [data-atab="upload"]')?.click();
+        toast('Pre-filled song info — select your full MP3/M4A/WAV file to upload!');
+        return;
+      }
       const pub = e.target.closest('[data-adm-pub]');
       if (pub) {
         try {
