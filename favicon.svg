@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="mmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1fc7a0"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#7c5cff"/>
+    </linearGradient>
+    <linearGradient id="mmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#mmBg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="none" stroke="url(#mmGrad)" stroke-width="3" opacity="0.55"/>
+  <!-- Minimal Soundwave + Integrated Play Triangle -->
+  <rect x="26" y="50" width="9" height="28" rx="4.5" fill="url(#mmGrad)"/>
+  <rect x="41" y="34" width="9" height="60" rx="4.5" fill="url(#mmGrad)"/>
+  <path d="M59 38 C59 34.5 62.8 32.3 65.8 34.1 L96.5 52.1 C99.5 53.9 99.5 58.1 96.5 59.9 L65.8 77.9 C62.8 79.7 59 77.5 59 74 Z" fill="url(#mmGrad)" transform="translate(0,8)"/>
+</svg>

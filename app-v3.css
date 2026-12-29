@@ -1,0 +1,147 @@
+/* ==========================================================================
+   MY MUSIC v3 — QUEUE DRAG/DROP, 3-STATE BADGES, SMART PLAYLIST MODAL,
+   FIREBASE & LOCAL SEPARATED LIBRARIES, NEW BRAND LOGO
+   ========================================================================== */
+
+.v3-state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.v3-state-badge.online   { background: rgba(56,189,248,.16); color: #38bdf8; }
+.v3-state-badge.offline  { background: rgba(34,197,94,.16);  color: #22c55e; }
+.v3-state-badge.local    { background: rgba(168,85,247,.18); color: #c084fc; }
+.v3-state-badge.preview  { background: rgba(251,191,36,.15); color: #fbbf24; }
+
+.v3-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+}
+
+.v3-quick-nav {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.v3-quick-nav::-webkit-scrollbar { display: none; }
+
+/* Drag & Drop Queue Rows */
+#v2-modal-queue .sheet,
+#v2-modal-queue .sheet-body,
+#v2-queue-list {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+.v3-q-item {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  cursor: grab;
+  transition: transform .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.v3-q-item.dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+.v3-q-item.drag-over {
+  border-color: var(--accent-a, #1fc7a0) !important;
+  box-shadow: 0 0 0 2px rgba(31,199,160,.25);
+}
+.v3-q-handle {
+  color: var(--mu, #94a3b8);
+  font-size: 0.95rem;
+  padding: 0 4px;
+  user-select: none;
+  cursor: grab;
+}
+
+/* Smart Playlist Modal */
+.v3-pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.v3-pl-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255,255,255,.12));
+  background: var(--card, #181e2a);
+  color: var(--tx, #eef2f9);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.v3-pl-choice.on {
+  border-color: var(--accent-a, #1fc7a0);
+  background: rgba(31,199,160,.14);
+}
+.v3-pl-choice.ai-pick::after {
+  content: 'AI';
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1fc7a0, #7c5cff);
+  color: #fff;
+}
+
+/* Admin Firebase Uploader Form */
+.v3-admin-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card, #181e2a);
+  border: 1px solid var(--line, rgba(255,255,255,.12));
+  margin-top: 12px;
+}
+.v3-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.v3-form-grid input,
+.v3-form-grid select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255,255,255,.14));
+  background: var(--bg, #0f131b);
+  color: var(--tx, #eef2f9);
+  font-size: 0.82rem;
+}
+@media (max-width: 600px) {
+  .v3-form-grid { grid-template-columns: 1fr; }
+}
+
+/* Loading & Playback Error Toast Banner inside Player */
+.v3-player-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-a, #1fc7a0);
+  min-height: 16px;
+  margin: 2px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v3-player-status.err { color: #f87171; }

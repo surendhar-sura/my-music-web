@@ -1,9 +1,14 @@
-const CACHE_NAME = 'my-music-pwa-v1';
+const CACHE_NAME = 'my-music-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.svg',
   './firebase-sync.js',
+  './app-v2.css',
+  './app-v2.js',
+  './app-v3.css',
+  './app-v3.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png'

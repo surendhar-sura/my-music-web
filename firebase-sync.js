@@ -1,7 +1,6 @@
 /**
  * Firebase Cloud Integration for My Music (music-player-685b2)
- * Uses official browser ES modules compatible with GitHub Pages.
- * Gracefully falls back to local IndexedDB / localStorage when offline or before Firestore/Auth are enabled.
+ * Supports Auth, Analytics, Firestore (central catalog + private user data), and Storage (authorized audio & artwork).
  */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAnalytics, isSupported as analyticsSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
@@ -21,6 +20,12 @@ import {
   getDocs,
   setDoc
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytesResumable,
+  getDownloadURL
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyC54gGEFwHgssUPxRnQx_8CtwZWXnk31ts',
@@ -35,6 +40,7 @@ const firebaseConfig = {
 let app = null;
 let auth = null;
 let db = null;
+let storage = null;
 let currentUser = null;
 let listeners = [];
 
@@ -47,6 +53,7 @@ const notify = () => {
 export function getStatus() {
   return {
     ready: !!app,
+    hasStorage: !!storage,
     projectId: firebaseConfig.projectId,
     signedIn: !!currentUser,
     isAnonymous: !!currentUser?.isAnonymous,
@@ -65,6 +72,7 @@ try {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  storage = getStorage(app);
   analyticsSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
   onAuthStateChanged(auth, user => {
     currentUser = user;
@@ -76,8 +84,7 @@ try {
 
 export async function signInGoogle() {
   if (!auth) throw new Error('Firebase Auth unavailable');
-  const provider = new GoogleAuthProvider();
-  const res = await signInWithPopup(auth, provider);
+  const res = await signInWithPopup(auth, new GoogleAuthProvider());
   currentUser = res.user;
   notify();
   return getStatus();
@@ -104,13 +111,84 @@ export async function fetchCentralCatalog() {
   const ringtones = [];
   try {
     const sSnap = await getDocs(collection(db, 'catalog_songs'));
-    sSnap.forEach(d => songs.push({ id: d.id, ...d.data(), source: 'cloud_catalog' }));
+    for (const d of sSnap.docs) {
+      const data = d.data();
+      let audioUrl = data.audioUrl || data.fullAudioUrl || '';
+      if (!audioUrl && data.audioStoragePath && storage) {
+        try { audioUrl = await getDownloadURL(storageRef(storage, data.audioStoragePath)); } catch {}
+      }
+      songs.push({
+        id: d.id,
+        ...data,
+        name: data.title || data.name || 'Untitled',
+        artist: data.artist || 'Unknown Artist',
+        thumb: data.artworkUrl || data.thumb || '',
+        audioUrl,
+        allowDownload: data.allowDownload === true,
+        source: 'firebase',
+        availability: data.availability || 'online'
+      });
+    }
   } catch {}
   try {
     const rSnap = await getDocs(collection(db, 'ringtones'));
-    rSnap.forEach(d => ringtones.push({ id: d.id, ...d.data(), source: 'cloud_ringtone' }));
+    rSnap.forEach(d => ringtones.push({ id: d.id, ...d.data(), source: 'firebase_ringtone' }));
   } catch {}
   return { songs, ringtones };
+}
+
+/**
+ * Admin-friendly uploader: stores authorized audio + artwork in Firebase Storage
+ * and metadata inside Firestore catalog_songs (never stores audio blobs inside Firestore).
+ */
+export async function uploadCatalogSong({ audioFile, artworkFile, meta, onProgress }) {
+  if (!storage || !db) throw new Error('Firebase Storage/Firestore not initialized');
+  const songId = 'fb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  const safeName = (audioFile.name || 'track.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const audioPath = `catalog/audio/${songId}_${safeName}`;
+
+  const audioUrl = await new Promise((resolve, reject) => {
+    const task = uploadBytesResumable(storageRef(storage, audioPath), audioFile);
+    task.on('state_changed',
+      snap => onProgress?.(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
+      reject,
+      async () => resolve(await getDownloadURL(task.snapshot.ref))
+    );
+  });
+
+  let artworkUrl = '';
+  let artworkPath = '';
+  if (artworkFile) {
+    const safeArt = (artworkFile.name || 'cover.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+    artworkPath = `catalog/artwork/${songId}_${safeArt}`;
+    const artRef = storageRef(storage, artworkPath);
+    await new Promise((resolve, reject) => {
+      const t = uploadBytesResumable(artRef, artworkFile);
+      t.on('state_changed', null, reject, resolve);
+    });
+    artworkUrl = await getDownloadURL(artRef);
+  }
+
+  const record = {
+    title: meta.title || safeName,
+    artist: meta.artist || 'Unknown Artist',
+    album: meta.album || '',
+    genre: meta.genre || 'Music',
+    language: meta.language || 'Tamil',
+    duration: Number(meta.duration) || 0,
+    audioStoragePath: audioPath,
+    audioUrl,
+    artworkPath,
+    artworkUrl,
+    allowDownload: !!meta.allowDownload,
+    playlists: Array.isArray(meta.playlists) ? meta.playlists : [],
+    releaseDate: meta.releaseDate || new Date().toISOString().slice(0, 10),
+    availability: 'online',
+    createdAt: Date.now()
+  };
+
+  await setDoc(doc(db, 'catalog_songs', songId), record);
+  return { id: songId, ...record, name: record.title, thumb: artworkUrl, source: 'firebase' };
 }
 
 export async function syncUserDataUp(payload) {
@@ -184,6 +262,7 @@ window.MyMusicCloud = {
   signInGuest,
   logout,
   fetchCentralCatalog,
+  uploadCatalogSong,
   syncUserDataUp,
   syncUserDataDown
 };
